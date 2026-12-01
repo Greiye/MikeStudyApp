@@ -307,6 +307,11 @@ body.view-sessions .bar,body.view-sessions #quiz,body.view-sessions #done,body.v
 .sn-tab3{height:118px;background:#2e6b34}
 .sn-tab3:hover{background:#3a8442}
 .sn-tab3[aria-current]{box-shadow:inset 3px 0 0 #f2b45e}
+.sn-tab4{height:110px;background:#6b4a8a}
+.sn-tab4:hover{background:#7f5ca1}
+.sn-tab4[aria-current]{box-shadow:inset 3px 0 0 #f2b45e}
+body:not(.view-general) #general{display:none}
+body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view-general .cover .note{display:none!important}
 .sn-list a[data-active]{background:rgba(255,242,163,.75)}
 .course-tag{font-size:11px!important;line-height:20px!important;padding:0 8px!important;background:#1f4e8c!important}
 .ses-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;column-gap:10px;align-items:start;line-height:26px}
@@ -392,7 +397,7 @@ body.view-sessions .bar,body.view-sessions #quiz,body.view-sessions #done,body.v
 <nav class="sidenav" id="sidenav" aria-label="Study menu">
   <div class="sn-body">
     <div class="sn-top"><span class="dymo">Menu</span><button class="sn-x" id="snClose" type="button" aria-label="Close menu">close</button></div>
-    <ul class="sn-list"><li><a href="#degree" id="snDeg">Degree progress<small id="snDegSub">B.S. Software Engineering</small></a></li><li><a href="#results" id="snRes">Test results<small>all classes, charts + review</small></a></li><li><a href="#sessions" id="snSes">Study sessions<small>pick a class to practice</small></a></li></ul>
+    <ul class="sn-list"><li><a href="#degree" id="snDeg">Degree progress<small id="snDegSub">B.S. Software Engineering</small></a></li><li><a href="#results" id="snRes">Test results<small>all classes, charts + review</small></a></li><li><a href="#sessions" id="snSes">Study sessions<small>pick a class to practice</small></a></li><li><a href="#general" id="snGen">General knowledge<small>outside the curriculum</small></a></li></ul>
     <p class="sn-h">Term 5 classes</p>
     <ul class="sn-list">
       <li><a href="#quiz" id="snC955" data-course="C955">C955 Applied Probability &amp; Statistics<small>practice sets + history</small></a></li>
@@ -414,9 +419,13 @@ body.view-sessions .bar,body.view-sessions #quiz,body.view-sessions #done,body.v
       <li><a href="#quiz" data-course="D479">D479 User Experience Design<small>practice bank</small></a></li>
       <li><a href="#quiz" data-course="D286">D286 Java Fundamentals<small>practice bank</small></a></li>
     </ul>
+    <p class="sn-h">General knowledge</p>
+    <ul class="sn-list">
+      <li><a href="#quiz" data-course="KETO">Keto basics<small>16 questions</small></a></li>
+    </ul>
     <button class="sn-btn" id="openSettings" type="button">⚙ settings</button>
   </div>
-  <div class="sn-tabs"><button class="sn-tab" id="snTab" type="button" aria-label="Open menu">menu</button><a class="sn-tab sn-tab2" id="snTestTab" href="#results" aria-label="Test results">test results</a><a class="sn-tab sn-tab3" id="snSesTab" href="#sessions" aria-label="Study sessions">sessions</a></div>
+  <div class="sn-tabs"><button class="sn-tab" id="snTab" type="button" aria-label="Open menu">menu</button><a class="sn-tab sn-tab2" id="snTestTab" href="#results" aria-label="Test results">test results</a><a class="sn-tab sn-tab3" id="snSesTab" href="#sessions" aria-label="Study sessions">sessions</a><a class="sn-tab sn-tab4" id="snGenTab" href="#general" aria-label="General knowledge">general</a></div>
 </nav>
 <div class="modal" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setH">
   <div class="sheet">
@@ -447,6 +456,7 @@ body.view-sessions .bar,body.view-sessions #quiz,body.view-sessions #done,body.v
   <section class="done hist" id="hist"><h2><span class="dymo" style="font-size:15px;line-height:26px;padding:0 12px">Test history</span></h2><p class="sub" id="histNote" style="margin:0 0 10px">Saved in this browser.</p><div class="charts" id="charts" hidden></div><div class="ctw" id="histBody"></div><div id="reviewBox"></div></section>
   <div class="degree" id="degree" aria-label="Degree progress"></div>
   <div class="degree" id="sessions" aria-label="Study sessions"></div>
+  <div class="degree" id="general" aria-label="General knowledge"></div>
 </div>
 
 <script>
@@ -779,16 +789,33 @@ const COURSES={
   ["Input","Which class is commonly used to read keyboard input?","Scanner",["Printer","Keyboard","Display"],"`Scanner sc = new Scanner(System.in);`"],
   ["Final","What does `final` do to a variable?","It can't be reassigned after it's set",["It becomes static","It can't be read","It's garbage collected first"],"On a class, `final` blocks subclassing; on a method, it blocks overriding."]]}
 };
+COURSES.KETO={name:'Keto basics',term:'General',gen:1,bank:[
+  ["Basics","What is ketosis?","A state where the body runs largely on ketones made from fat",["A state where the body stops burning fat","A type of food allergy","Any diet that cuts calories"],"With very few carbs, insulin drops and the liver turns fatty acids into ketones for fuel."],
+  ["Ketones","What are the three ketone bodies?","Beta-hydroxybutyrate, acetoacetate and acetone",["Glucose, fructose and galactose","Insulin, glucagon and cortisol","Lactate, pyruvate and citrate"],"BHB is the main one and is what blood meters measure. Acetone is breathed out."],
+  ["Macros","On a standard keto diet, roughly what share of calories comes from fat?","About 70 to 80%",["About 20 to 30%","About 40 to 50%","Nearly 100%"],"Carbs stay very low (around 5 to 10%) and protein stays moderate."],
+  ["Carbs","Many keto plans keep net carbs to about how much per day?","About 20 to 50 g",["About 100 to 150 g","About 200 g","Exactly 0 g"],"The limit varies by person. 20 g is a common strict starting point."],
+  ["Net carbs","How are net carbs usually calculated?","Total carbs minus fiber (and some sugar alcohols)",["Total carbs plus fiber","Sugar minus protein","Calories divided by 4"],"Fiber isn't digested into glucose, so it's subtracted."],
+  ["Keto flu","The 'keto flu' in the first days is mostly linked to:","Losing water and electrolytes as carbs drop",["A virus","Eating too much fat","Eating too much protein"],"Lower insulin makes the kidneys shed more sodium and water."],
+  ["Electrolytes","Which three electrolytes most often run low when starting keto?","Sodium, potassium and magnesium",["Iron, zinc and copper","Calcium, iodine and selenium","Chloride, fluoride and boron"],"Salt, broth, leafy greens, avocado and nuts help cover them."],
+  ["Ketoacidosis","How does nutritional ketosis differ from diabetic ketoacidosis (DKA)?","Ketones stay moderate and blood pH stays normal in nutritional ketosis",["They're the same condition","Nutritional ketosis has higher ketones","DKA only happens on keto diets"],"DKA comes mainly from too little insulin: blood sugar and ketones both climb and the blood turns acidic. It's a medical emergency."],
+  ["Measuring","Blood BHB in nutritional ketosis is commonly about:","0.5 to 3.0 mmol/L",["10 to 20 mmol/L","0.0 to 0.1 mmol/L","Over 50 mmol/L"],"0.5 mmol/L is the usual threshold. Blood meters are the most accurate; urine strips get less reliable over time."],
+  ["Protein","Why is protein kept moderate rather than unlimited on keto?","Some extra protein can be turned into glucose (gluconeogenesis)",["Protein has no calories","Protein blocks fat digestion","Protein raises ketones directly"],"Enough protein still matters for muscle. The glucose effect is real but smaller than often claimed."],
+  ["Foods","Which food fits most easily into a keto diet?","Avocado",["Banana","White rice","Potato"],"Avocado is high in fat and fiber with few net carbs."],
+  ["Foods","Which vegetables are the most keto-friendly?","Leafy greens like spinach and kale",["Root vegetables like potatoes","Corn and peas","Sweet potatoes and yams"],"Leafy, above-ground vegetables are lowest in net carbs."],
+  ["Fats","Why is MCT oil popular on keto?","The liver turns medium-chain fats into ketones quickly",["It has no calories","It's high in carbs","It replaces protein"],"MCTs go straight to the liver instead of through the lymph system."],
+  ["Sweeteners","Which sweetener has little effect on blood sugar?","Erythritol",["Honey","Maple syrup","Table sugar"],"Erythritol is a sugar alcohol that's mostly passed unchanged. Some studies have raised questions about heavy use, so moderation is wise."],
+  ["Adaptation","What does 'fat-adapted' mean?","The body has adjusted to running on fat and ketones, usually after a few weeks",["You ate a high-fat meal once","You lost weight on day one","Your ketones are at zero"],"Early weight loss is mostly water; adapting takes longer."],
+  ["Safety","Who should talk to a doctor before starting keto?","People taking diabetes or blood pressure medication",["Nobody","Only athletes","Only people over 80"],"Cutting carbs can change medication needs quickly, for example with insulin or SGLT2 inhibitors."]]};
 function bankSet(code){return shuf(COURSES[code].bank).slice(0,15).map(([t,s,c,w,e])=>{const o=shuf([c,...w]);return{t,s,o,a:o.indexOf(c),e,bk:1}})}
 function setCourse(code){
   if(!COURSES[code])return;if(window.closeNav)closeNav();try{localStorage.setItem('studyCourse',code)}catch(e){}
   if(code!==course){course=code;focus=code==='C955'?(()=>{try{return localStorage.getItem('c955focus')||'mixed'}catch(e){return 'mixed'}})():'mixed';fresh()}
   if(location.hash!=='#quiz')location.hash='#quiz';else scrollTo(0,0);
 }
-function drawSessions(){
-  const el=document.getElementById('sessions');if(!el)return;const groups={},runs=Object.values(HROWS);
-  Object.entries(COURSES).forEach(([k,c])=>{(groups[c.term]=groups[c.term]||[]).push([k,c])});
-  let h=`<section class="done"><h2><span class="dymo">Study sessions</span></h2><p>Pick a class to start a 15-question session. Scores land in Test results.</p></section>`;
+function drawSessions(gen){
+  const el=document.getElementById(gen?'general':'sessions');if(!el)return;const groups={},runs=Object.values(HROWS);
+  Object.entries(COURSES).forEach(([k,c])=>{if(!!c.gen!==!!gen)return;(groups[c.term]=groups[c.term]||[]).push([k,c])});
+  let h=gen?`<section class="done"><h2><span class="dymo">General knowledge</span></h2><p>Things worth remembering outside school. Same quizzes, same review. Scores land in Test results.</p></section>`:`<section class="done"><h2><span class="dymo">Study sessions</span></h2><p>Pick a class to start a 15-question session. Scores land in Test results.</p></section>`;
   Object.entries(groups).forEach(([term,list])=>{
     h+=`<section class="done"><div class="dhead"><span class="dymo${term==='Term 5'?' dymo-blue':''}">${term}</span></div>`+list.map(([k,c])=>{
       const mine=runs.filter(e=>(e.course||'C955')===k).sort((a,b)=>b.start-a.start),last=mine[0];
@@ -992,7 +1019,7 @@ function render(){
     const keys=Object.keys(miss);
     if(run.start&&!run.end){run.end=Date.now();record(ok,N,miss);tick()}
     const tm=run.end?`<p class="sub" style="margin:0 0 8px">${SESS[String(run.end)]?'Test #'+SESS[String(run.end)]+': ':''}${fmtT(run.start)} to ${fmtT(run.end)} (${fmtD(run.end-run.start)})</p>`:'';
-    d.innerHTML=`<h2 class="sr">${ok} / ${N} correct (${Math.round(ok/N*100)}%)</h2><div class="gradebox${justFinished?' write':''}${Math.round(ok/N*100)>=70?' good':''}">${gradeSvg(ok,N,Math.round(ok/N*100))}</div>`+tm+(keys.length?`<p>Go over:</p><ul>${keys.map(k=>`<li><span class="hl" style="--c:${topicColor(k)}">${k}</span>: ${miss[k]} missed</li>`).join('')}</ul>`:'<p>All right! One more set to be sure, then retake the PA.</p>')+`<p><button class="check" type="button" id="again">new set</button><a class="res-link" href="#results">review misses →</a></p>`;
+    d.innerHTML=`<h2 class="sr">${ok} / ${N} correct (${Math.round(ok/N*100)}%)</h2><div class="gradebox${justFinished?' write':''}${Math.round(ok/N*100)>=70?' good':''}">${gradeSvg(ok,N,Math.round(ok/N*100))}</div>`+tm+(keys.length?`<p>Go over:</p><ul>${keys.map(k=>`<li><span class="hl" style="--c:${topicColor(k)}">${k}</span>: ${miss[k]} missed</li>`).join('')}</ul>`:(COURSES[course]&&COURSES[course].gen?'<p>Locked in. Run it again in a few days to keep it fresh.</p>':'<p>All right! One more set to be sure, then retake the PA.</p>'))+`<p><button class="check" type="button" id="again">new set</button><a class="res-link" href="#results">review misses →</a></p>`;
     justFinished=false;d.querySelector('#again').addEventListener('click',fresh);
     d.hidden=false;
   }else d.hidden=true;
@@ -1138,15 +1165,15 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawHist);
       const b=e.target.closest('button.dmk');if(!b)return;const k=b.dataset.code;if(!codes[k])return;
       OV[k]=NEXT[finalSt(k)];saveOv();render();const nb=$('degree').querySelector(`button.dmk[data-code="${k}"]`);if(nb)nb.focus();
     });
-    function applyView(){const v=location.hash==='#degree'?'degree':location.hash==='#results'?'results':location.hash==='#sessions'?'sessions':'quiz',B=document.body,prev=B.dataset.view||'';B.dataset.view=v;
-      B.classList.toggle('view-degree',v==='degree');B.classList.toggle('view-results',v==='results');B.classList.toggle('view-sessions',v==='sessions');
-      [['snDeg','degree'],['snRes','results'],['snTestTab','results'],['snSes','sessions'],['snSesTab','sessions']].forEach(([id,k])=>{const x=$(id);if(x){if(k===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')}});
-      if(prev&&prev!==v)scrollTo(0,0);if(v==='results'){drawHist();if(window.clearResultsPing)clearResultsPing()}if(v==='sessions')drawSessions()}
+    function applyView(){const v=location.hash==='#degree'?'degree':location.hash==='#results'?'results':location.hash==='#sessions'?'sessions':location.hash==='#general'?'general':'quiz',B=document.body,prev=B.dataset.view||'';B.dataset.view=v;
+      B.classList.toggle('view-degree',v==='degree');B.classList.toggle('view-results',v==='results');B.classList.toggle('view-sessions',v==='sessions');B.classList.toggle('view-general',v==='general');
+      [['snDeg','degree'],['snRes','results'],['snTestTab','results'],['snSes','sessions'],['snSesTab','sessions'],['snGen','general'],['snGenTab','general']].forEach(([id,k])=>{const x=$(id);if(x){if(k===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')}});
+      if(prev&&prev!==v)scrollTo(0,0);if(v==='results'){drawHist();if(window.clearResultsPing)clearResultsPing()}if(v==='sessions')drawSessions();if(v==='general')drawSessions(true)}
     addEventListener('hashchange',applyView);
     render();applyView();
     (async()=>{try{const db=(typeof claude!=='undefined'&&claude.use)?await claude.use('db'):null;if(!db)return;dbRef=db.doc('degree/overrides');
       dbRef.onSnapshot(s=>{if(s.exists){const d=s.data();OV=clean(d&&d.ov);try{localStorage.setItem('degreeOv',JSON.stringify(OV))}catch(e){}render()}else if(Object.keys(OV).length)saveOv()},()=>{})}catch(e){}})();
-  })();$('snDeg').addEventListener('click',()=>setNav(false));$('snRes').addEventListener('click',()=>setNav(false));$('snTestTab').addEventListener('click',()=>setNav(false));$('snSes').addEventListener('click',()=>setNav(false));$('snSesTab').addEventListener('click',()=>setNav(false));window.closeNav=()=>setNav(false);
+  })();$('snDeg').addEventListener('click',()=>setNav(false));$('snRes').addEventListener('click',()=>setNav(false));$('snTestTab').addEventListener('click',()=>setNav(false));$('snSes').addEventListener('click',()=>setNav(false));$('snSesTab').addEventListener('click',()=>setNav(false));$('snGen').addEventListener('click',()=>setNav(false));$('snGenTab').addEventListener('click',()=>setNav(false));window.closeNav=()=>setNav(false);
   window.pingResults=()=>{try{localStorage.setItem('resultsPing','1')}catch(e){}$('snTestTab').classList.add('ping');$('snRes').classList.add('ping')};
   window.clearResultsPing=()=>{try{localStorage.removeItem('resultsPing')}catch(e){}$('snTestTab').classList.remove('ping');$('snRes').classList.remove('ping')};
   try{if(localStorage.getItem('resultsPing')==='1'){if(location.hash==='#results')clearResultsPing();else{$('snTestTab').classList.add('ping');$('snRes').classList.add('ping')}}}catch(e){}
