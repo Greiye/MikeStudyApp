@@ -300,6 +300,20 @@ body.view-results .bar,body.view-results #quiz,body.view-results #done,body.view
 .rv-btn:hover{border-style:solid}
 #reviewBox .q p.stem{font-family:var(--body)!important;font-size:16px!important;line-height:26px!important;margin:0!important}
 #reviewBox .q .meta{line-height:26px}
+/* Sessions + class banks */
+body:not(.view-sessions) #sessions{display:none}
+body.view-sessions .bar,body.view-sessions #quiz,body.view-sessions #done,body.view-sessions .cover .note{display:none!important}
+.sn-tab2{height:150px!important}
+.sn-tab3{height:118px;background:#2e6b34}
+.sn-tab3:hover{background:#3a8442}
+.sn-tab3[aria-current]{box-shadow:inset 3px 0 0 #f2b45e}
+.sn-list a[data-active]{background:rgba(255,242,163,.75)}
+.course-tag{font-size:11px!important;line-height:20px!important;padding:0 8px!important;background:#1f4e8c!important}
+.ses-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;column-gap:10px;align-items:start;line-height:26px}
+.ses-name{font-size:15px}
+.ses-name small{display:block;font-size:12px;color:#5d574f;line-height:26px}
+.ses-go{line-height:24px!important;margin-top:1px}
+.q code,.exp code{font-family:var(--mono);background:rgba(43,31,20,.07);padding:0 3px;border-radius:2px}
 /* Hollow answer bullets */
 .q .opts input[type=radio]{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:15px;height:15px;margin:0;border:1.7px solid #2e2a24;border-radius:50%;background:transparent;display:inline-grid;place-content:center;cursor:pointer}
 .q .opts input[type=radio]::before{content:"";width:7px;height:7px;border-radius:50%;background:#2e2a24;transform:scale(0);transition:transform .12s}
@@ -378,17 +392,31 @@ body.view-results .bar,body.view-results #quiz,body.view-results #done,body.view
 <nav class="sidenav" id="sidenav" aria-label="Study menu">
   <div class="sn-body">
     <div class="sn-top"><span class="dymo">Menu</span><button class="sn-x" id="snClose" type="button" aria-label="Close menu">close</button></div>
-    <ul class="sn-list"><li><a href="#degree" id="snDeg">Degree progress<small id="snDegSub">B.S. Software Engineering</small></a></li><li><a href="#results" id="snRes">Test results<small>C955 history + charts</small></a></li></ul>
+    <ul class="sn-list"><li><a href="#degree" id="snDeg">Degree progress<small id="snDegSub">B.S. Software Engineering</small></a></li><li><a href="#results" id="snRes">Test results<small>all classes, charts + review</small></a></li><li><a href="#sessions" id="snSes">Study sessions<small>pick a class to practice</small></a></li></ul>
     <p class="sn-h">Term 5 classes</p>
     <ul class="sn-list">
-      <li><a href="#quiz" id="snC955" aria-current="page">C955 Applied Probability &amp; Statistics<small>practice sets + history</small></a></li>
+      <li><a href="#quiz" id="snC955" data-course="C955">C955 Applied Probability &amp; Statistics<small>practice sets + history</small></a></li>
       <li><span class="dis">D277 Front-End Web Development<small>done ✓</small></span></li>
       <li><span class="dis">D333 Ethics in Technology<small>done ✓</small></span></li>
       <li><span class="dis">C957 Applied Algebra<small>done ✓</small></span></li>
     </ul>
+    <p class="sn-h">Term 6 classes</p>
+    <ul class="sn-list">
+      <li><a href="#quiz" data-course="D335">D335 Intro to Programming in Python<small>practice bank</small></a></li>
+      <li><a href="#quiz" data-course="C949">C949 Data Structures and Algorithms I<small>practice bank</small></a></li>
+      <li><a href="#quiz" data-course="D427">D427 Data Management - Applications<small>practice bank</small></a></li>
+      <li><a href="#quiz" data-course="D280">D280 JavaScript Programming<small>practice bank</small></a></li>
+    </ul>
+    <p class="sn-h">Term 7 classes</p>
+    <ul class="sn-list">
+      <li><a href="#quiz" data-course="D326">D326 Advanced Data Management<small>practice bank</small></a></li>
+      <li><a href="#quiz" data-course="D279">D279 User Interface Design<small>practice bank</small></a></li>
+      <li><a href="#quiz" data-course="D479">D479 User Experience Design<small>practice bank</small></a></li>
+      <li><a href="#quiz" data-course="D286">D286 Java Fundamentals<small>practice bank</small></a></li>
+    </ul>
     <button class="sn-btn" id="openSettings" type="button">⚙ settings</button>
   </div>
-  <div class="sn-tabs"><button class="sn-tab" id="snTab" type="button" aria-label="Open menu">menu</button><a class="sn-tab sn-tab2" id="snTestTab" href="#results" aria-label="Test results">tests</a></div>
+  <div class="sn-tabs"><button class="sn-tab" id="snTab" type="button" aria-label="Open menu">menu</button><a class="sn-tab sn-tab2" id="snTestTab" href="#results" aria-label="Test results">test results</a><a class="sn-tab sn-tab3" id="snSesTab" href="#sessions" aria-label="Study sessions">sessions</a></div>
 </nav>
 <div class="modal" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setH">
   <div class="sheet">
@@ -406,7 +434,7 @@ body.view-results .bar,body.view-results #quiz,body.view-results #done,body.view
     <p class="note" id="setNote">Powered by Claude, over-caffeination, procrastination and self-imposed anxiety</p>
   </header>
   <div class="bar">
-    <span class="score" id="score">0 of 15 done, 0 right</span>
+    <span class="dymo course-tag" id="courseTag">C955</span><span class="score" id="score">0 of 15 done, 0 right</span>
     <span class="timer" id="timer"></span>
     <div class="track" id="track"></div>
     <button class="reset" id="reset" type="button">redo</button>
@@ -418,6 +446,7 @@ body.view-results .bar,body.view-results #quiz,body.view-results #done,body.view
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="pencil" filterUnits="userSpaceOnUse" x="-50" y="-50" width="800" height="1400"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="marker" filterUnits="userSpaceOnUse" x="-50" y="-50" width="800" height="1400"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.25" numOctaves="1" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
   <section class="done hist" id="hist"><h2><span class="dymo" style="font-size:15px;line-height:26px;padding:0 12px">Test history</span></h2><p class="sub" id="histNote" style="margin:0 0 10px">Saved in this browser.</p><div class="charts" id="charts" hidden></div><div class="ctw" id="histBody"></div><div id="reviewBox"></div></section>
   <div class="degree" id="degree" aria-label="Degree progress"></div>
+  <div class="degree" id="sessions" aria-label="Study sessions"></div>
 </div>
 
 <script>
@@ -599,6 +628,7 @@ function gBayes(){
   return{t:"Bayes' rule",s:k.s(a,h,f),...build(p(ans),[p(h),p(a*h),p(a),p(1-ans)],pfill),
    e:`Picture 1,000 cases. ${C} are ${k.bad}, and ${hit} of them ${k.v}. The other ${1000-C} are ${k.oth}, and ${fp} of them ${k.v} too. ${cap(k.q)} share of all ${k.w}: ${hit} ÷ (${hit} + ${fp}) = <code>${p(ans)}</code>. Picking ${p(h)} flips the conditional: that's P(${k.x} | ${k.q}), not P(${k.q} | ${k.x}).`}}
 function makeSet(){
+  if(course!=='C955'&&COURSES[course]&&COURSES[course].bank)return bankSet(course);
   const F=FOCUS[focus];if(F&&F.g)return shuf(F.g.map(fn=>fn()));
   const g=[gCondProb,gCondCount,gIndep,gTwoWay,gEmpRange,gEmpPct,gEmpPct,gMedian,gMode,gReg,gResid,gCorr,gDraw,gIneq,pick([gCondProb,gCondCount,gTwoWay,gDraw,gBayes])];
   return shuf(g.map(f=>f()));
@@ -612,7 +642,163 @@ const FOCUS={
   reg:{label:'Regression & correlation',g:[...rep(gReg,5),...rep(gResid,5),...rep(gCorr,5)]},
   center:{label:'Median & mode',g:[...rep(gMedian,8),...rep(gMode,7)]},
   ineq:{label:'Inequality graphs',g:rep(gIneq,15)}};
-let Q,state,run={start:null,end:null},lastChecked=-1,justFinished=false,focus=(()=>{try{return localStorage.getItem('c955focus')||'mixed'}catch(e){return 'mixed'}})();
+const codeify=s=>s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');
+const QH=(q,s)=>q&&q.bk?codeify(esc(s==null?'':String(s))):s;
+const COURSES={
+ C955:{name:'Applied Probability and Statistics',term:'Term 5'},
+ D335:{name:'Introduction to Programming in Python',term:'Term 6',bank:[
+  ["Data types","What does `type(7 / 2)` return in Python 3?","<class 'float'>",["<class 'int'>","<class 'str'>","<class 'decimal'>"],"`/` always does true division and returns a float (3.5). Use `//` for floor division."],
+  ["Operators","What are the values of `17 // 5` and `17 % 5`?","3 and 2",["3.4 and 2","3 and 3","2 and 3"],"`//` is floor division (17 = 5 × 3 remainder 2). `%` gives the remainder."],
+  ["Strings","Given `s = 'python'`, what is `s[1:4]`?","'yth'",["'pyt'","'ytho'","'ython'"],"A slice includes the start index and stops before the end index: characters 1, 2 and 3."],
+  ["Lists","After `nums = [3, 1, 2]`, what does `nums.sort()` return, and what is `nums` afterward?","Returns None; nums is [1, 2, 3]",["Returns [1, 2, 3]; nums is unchanged","Returns [1, 2, 3]; nums is [1, 2, 3]","Returns None; nums is [3, 1, 2]"],"`list.sort()` sorts in place and returns None. `sorted(nums)` returns a new list instead."],
+  ["Dictionaries","Which expression returns 0 instead of an error when the key 'age' is missing from dict `d`?","`d.get('age', 0)`",["`d['age'] or 0`","`d.age(0)`","`d.find('age', 0)`"],"`d['age']` raises KeyError when the key is missing. `.get(key, default)` returns the default."],
+  ["Loops","How many numbers does `for i in range(2, 10, 3): print(i)` print?","3 (2, 5, 8)",["4","2","8"],"range(start, stop, step) stops before 10: 2, 5, 8."],
+  ["Functions","What does a Python function return if it has no `return` statement?","None",["0","An empty string","It raises an error"],"Every function returns a value. Without `return`, that value is None."],
+  ["Branching","Which keyword checks another condition after an `if` fails?","elif",["else if","elseif","case"],"Python uses `elif`. Writing `else if` on one line is a syntax error."],
+  ["Input/output","`x = input('Age: ')` and the user types 30. What happens with `x + 1`?","TypeError, because x is the string '30'",["31","'301'","30"],"`input()` always returns a string. Convert with `int(x)` before doing math."],
+  ["Formatting","What does `f'{3.14159:.2f}'` produce?","'3.14'",["'3.1'","'3.142'","'3.14159'"],"`.2f` formats a float with 2 digits after the decimal point."],
+  ["Exceptions","Which block runs whether or not an exception occurred?","finally",["except","else","raise"],"`finally` always runs. `else` runs only when no exception occurred."],
+  ["Files","Which mode opens a file to add lines to the end without erasing it?","'a'",["'w'","'r'","'x'"],"'w' erases the file first, 'r' is read-only, and 'x' fails if the file already exists."],
+  ["Modules","After `import math`, how do you get the square root of 16?","`math.sqrt(16)`",["`sqrt(16)`","`math.root(16)`","`16 ** math`"],"With a plain `import math`, functions are reached through the module name."],
+  ["Strings","What does `'a,b,,c'.split(',')` return?","['a', 'b', '', 'c']",["['a', 'b', 'c']","['a,b,,c']","['a', 'b', ',', 'c']"],"Splitting on ',' keeps the empty string between the two commas."],
+  ["Lists","What is printed?\n`a = [1, 2]`\n`b = a`\n`b.append(3)`\n`print(a)`","[1, 2, 3]",["[1, 2]","[3]","An error"],"`b = a` copies the reference, not the list. Both names point to the same list."],
+  ["Loops","Which statement skips the rest of the current loop pass and moves to the next one?","continue",["break","pass","return"],"`break` exits the loop, `pass` does nothing, and `continue` jumps to the next pass."]]},
+ C949:{name:'Data Structures and Algorithms I',term:'Term 6',bank:[
+  ["Big-O","What is the worst-case runtime of binary search on a sorted array of n items?","O(log n)",["O(n)","O(n log n)","O(1)"],"Each step halves the search range."],
+  ["Big-O","A loop inside a loop, each running n times, does constant work inside. What is the runtime?","O(n²)",["O(n)","O(2n)","O(n log n)"],"n passes × n passes = n²."],
+  ["Stacks","Push 4, push 7, pop, push 2. What does peek return?","2",["7","4","Nothing, it's empty"],"A stack is LIFO. Pop removes 7, then 2 goes on top."],
+  ["Queues","Enqueue A, B, C, then dequeue once. Which item is at the front?","B",["A","C","None"],"A queue is FIFO. A leaves first, so B is at the front."],
+  ["Sorting","Which sort is O(n log n) even in the worst case?","Merge sort",["Quicksort","Insertion sort","Bubble sort"],"Quicksort can hit O(n²) with bad pivots. Merge sort is always O(n log n)."],
+  ["Sorting","Which algorithm picks a pivot and partitions the items around it?","Quicksort",["Merge sort","Selection sort","Radix sort"],"Quicksort partitions around a pivot, then recurses on each side."],
+  ["Hash tables","What is the average-case time to look up a key in a hash table?","O(1)",["O(log n)","O(n)","O(n²)"],"A good hash function maps keys straight to buckets. Heavy collisions push the worst case to O(n)."],
+  ["Hash tables","Putting a colliding item into the next open bucket is called:","Linear probing",["Chaining","Rehashing","Bucket sorting"],"Chaining keeps a list in each bucket. Linear probing searches forward for an empty slot."],
+  ["Trees","In a binary search tree, where is the smallest value?","The leftmost node",["The root","The rightmost node","Any leaf"],"Smaller keys go left, so keep following left children."],
+  ["Trees","Which traversal of a BST visits the keys in sorted order?","In-order",["Pre-order","Post-order","Level-order"],"In-order visits the left subtree, then the node, then the right subtree."],
+  ["Linked lists","How long does it take to insert at the head of a singly linked list?","O(1)",["O(n)","O(log n)","O(n²)"],"Only the new node's next pointer and the head pointer change."],
+  ["Linked lists","Reaching the i-th item of a linked list vs. an array takes:","O(n) vs. O(1)",["O(1) vs. O(n)","O(1) vs. O(1)","O(log n) vs. O(1)"],"A linked list is walked node by node. An array jumps straight to the index."],
+  ["Heaps","In a max-heap, where is the largest value?","At the root",["In the last leaf","In the leftmost leaf","Anywhere in the heap"],"Every parent is ≥ its children, so the maximum sits at the root."],
+  ["Graphs","Which traversal uses a queue to visit vertices level by level?","Breadth-first search",["Depth-first search","Dijkstra's algorithm","Topological sort"],"BFS uses a queue. DFS uses a stack or recursion."],
+  ["Recursion","What does every recursive function need so it stops?","A base case",["A loop","A global variable","Two parameters"],"Without a base case the calls never end, causing a stack overflow."],
+  ["Search","What is the worst-case runtime of linear search on an unsorted list of n items?","O(n)",["O(log n)","O(1)","O(n²)"],"In the worst case every item is checked once."]]},
+ D427:{name:'Data Management - Applications',term:'Term 6',bank:[
+  ["SELECT","Which query returns every column from table Movie?","`SELECT * FROM Movie;`",["`SELECT ALL Movie;`","`GET * FROM Movie;`","`SELECT Movie FROM *;`"],"`*` selects all columns."],
+  ["WHERE","Which query finds movies released after 2010?","`SELECT * FROM Movie WHERE Year > 2010;`",["`SELECT * FROM Movie HAVING Year > 2010;`","`SELECT * WHERE Year > 2010 FROM Movie;`","`SELECT * FROM Movie IF Year > 2010;`"],"WHERE filters rows and comes after FROM."],
+  ["Aggregates","Which query counts movies per genre?","`SELECT Genre, COUNT(*) FROM Movie GROUP BY Genre;`",["`SELECT Genre, COUNT(*) FROM Movie;`","`SELECT COUNT(Genre) GROUP BY Movie;`","`SELECT Genre, SUM(*) FROM Movie GROUP BY Genre;`"],"A non-aggregated column in SELECT must appear in GROUP BY."],
+  ["HAVING","Which clause filters groups after GROUP BY?","HAVING",["WHERE","ORDER BY","LIMIT"],"WHERE filters rows; HAVING filters grouped results, e.g. `HAVING COUNT(*) > 5`."],
+  ["Joins","Which join returns only rows that have a match in both tables?","INNER JOIN",["LEFT JOIN","RIGHT JOIN","FULL OUTER JOIN"],"LEFT and RIGHT keep unmatched rows from one side. INNER keeps matches only."],
+  ["Joins","A LEFT JOIN from Customer to Orders returns customers who have no orders how?","With NULL in the Orders columns",["They are left out","With 0 in the Orders columns","As duplicate rows"],"LEFT JOIN keeps every row from the left table and fills missing matches with NULL."],
+  ["NULL","Which condition finds rows where Phone has no value?","`WHERE Phone IS NULL`",["`WHERE Phone = NULL`","`WHERE Phone == ''`","`WHERE Phone NULL`"],"NULL is never equal to anything, even NULL. Use IS NULL."],
+  ["DDL","Which statement adds a column Rating to table Movie?","`ALTER TABLE Movie ADD Rating VARCHAR(5);`",["`UPDATE Movie ADD Rating VARCHAR(5);`","`INSERT COLUMN Rating INTO Movie;`","`ALTER Movie COLUMN Rating;`"],"ALTER TABLE changes structure. UPDATE changes data."],
+  ["DML","Which statement changes every Genre of 'Scifi' to 'Sci-Fi'?","`UPDATE Movie SET Genre = 'Sci-Fi' WHERE Genre = 'Scifi';`",["`ALTER Movie SET Genre = 'Sci-Fi';`","`UPDATE Movie Genre = 'Sci-Fi' IF Genre = 'Scifi';`","`INSERT INTO Movie (Genre) VALUES ('Sci-Fi');`"],"UPDATE ... SET ... WHERE. Without WHERE, every row changes."],
+  ["DML","Which statement removes all rows but keeps the table?","`DELETE FROM Movie;`",["`DROP TABLE Movie;`","`REMOVE Movie;`","`ALTER TABLE Movie DELETE;`"],"DELETE (or TRUNCATE) removes rows. DROP deletes the table itself."],
+  ["Constraints","Which constraint links Orders.CustomerID to Customer.ID?","FOREIGN KEY (CustomerID) REFERENCES Customer(ID)",["PRIMARY KEY (CustomerID)","UNIQUE (CustomerID)","CHECK (CustomerID = ID)"],"A foreign key value must match a primary key value in the referenced table, or be NULL."],
+  ["Constraints","A PRIMARY KEY column must be:","Unique and not NULL",["Unique but allowed to be NULL","Numeric","Auto-incremented"],"Auto-increment is common but not required."],
+  ["ORDER BY","Which clause sorts newest first, then title A to Z?","`ORDER BY Year DESC, Title ASC`",["`ORDER BY Year, Title DESC`","`SORT BY Year DESC, Title`","`ORDER BY DESC Year, Title`"],"Each column gets its own ASC or DESC. ASC is the default."],
+  ["Views","What is a view?","A saved query that acts like a virtual table",["A copy of a table's data","An index on a table","A table with no primary key"],"A view stores the query, not the data."],
+  ["Data types","Best type for a price like 19.99 where cents must be exact:","DECIMAL(8, 2)",["FLOAT","INT","VARCHAR(8)"],"DECIMAL stores exact values. FLOAT can introduce rounding errors."],
+  ["Indexes","What does an index mainly speed up?","Searching and sorting on the indexed column",["INSERT statements","Storage space","Table creation"],"Indexes speed up reads but add a little work to inserts and updates."]]},
+ D280:{name:'JavaScript Programming',term:'Term 6',bank:[
+  ["Variables","Which declaration can't be reassigned?","const",["let","var","static"],"`const` blocks reassignment, though an object's contents can still change."],
+  ["Equality","What do `'5' == 5` and `'5' === 5` return?","true, then false",["false, then true","true, then true","false, then false"],"`==` converts types first. `===` compares type and value."],
+  ["Types","What does `typeof null` return?","'object'",["'null'","'undefined'","'number'"],"A long-standing JavaScript quirk."],
+  ["Arrays","What does `[1, 2, 3].map(x => x * 2)` return?","[2, 4, 6]",["[1, 2, 3]","12","undefined"],"`map` returns a new array with the function applied to each item."],
+  ["Arrays","Which method returns only the items that pass a test?","filter()",["map()","forEach()","reduce()"],"`filter` keeps items where the callback returns true."],
+  ["DOM","Which selects the first element with class 'card'?","`document.querySelector('.card')`",["`document.getElementById('card')`","`document.querySelectorAll('card')`","`document.getClass('card')`"],"querySelector takes a CSS selector and returns the first match."],
+  ["Events","How do you attach a click handler `fn` to element `btn`?","`btn.addEventListener('click', fn)`",["`btn.on('click', fn)`","`btn.click = fn()`","`btn.addEvent('onclick', fn)`"],"addEventListener(type, handler). Pass `fn`, not `fn()`."],
+  ["Scope","A variable declared with `let` is scoped to:","The nearest block { }",["The whole function only","The whole file","The global object"],"`var` is function-scoped. `let` and `const` are block-scoped."],
+  ["Functions","What does `() => 5` define?","An arrow function that returns 5",["A comparison","A variable named 5","A loop"],"An arrow function with a single expression returns it automatically."],
+  ["Async","What does `await` do inside an async function?","Pauses until the promise settles",["Runs code in a new thread","Cancels the promise","Converts a value to a string"],"The function resumes with the resolved value, or throws if the promise rejects."],
+  ["Async","Which built-in function requests data over HTTP and returns a promise?","fetch()",["get()","request()","load()"],"`fetch(url)` resolves to a Response. Call `.json()` to parse the body."],
+  ["JSON","Which converts a JavaScript object to a JSON string?","`JSON.stringify(obj)`",["`JSON.parse(obj)`","`obj.toJSON()`","`String(obj)`"],"stringify turns an object into a string; parse turns a string into an object."],
+  ["Objects","Given `const p = {name: 'Mike'}`, which reads the name?","`p.name`",["`p->name`","`p(name)`","`p::name`"],"Use dot notation, or `p['name']`."],
+  ["Classes","Which keyword creates a subclass?","extends",["implements","inherits","super"],"`class Car extends Vehicle`. `super()` calls the parent constructor."],
+  ["Errors","Which block handles a thrown error?","catch",["finally","throw","error"],"try runs the code, catch handles the error, and finally always runs."]]},
+ D326:{name:'Advanced Data Management',term:'Term 7',bank:[
+  ["Triggers","In PostgreSQL, a trigger function must return which type?","TRIGGER",["VOID","TABLE","RECORD"],"`CREATE FUNCTION f() RETURNS TRIGGER ...`, then `CREATE TRIGGER ... EXECUTE FUNCTION f()`."],
+  ["Triggers","In a row-level trigger, which variable holds the row after an UPDATE?","NEW",["OLD","ROW","CURRENT"],"OLD is the row before the change; NEW is the row after it."],
+  ["Triggers","An AFTER INSERT trigger on a detailed table is a common way to:","Refresh a summary table automatically",["Speed up SELECT queries","Create indexes","Back up the database"],"Keeping a summary table in sync with the detailed data is the classic D326 pattern."],
+  ["Stored procedures","Which command runs a stored procedure?","CALL",["RUN","START","SELECT"],"Procedures use CALL. Functions are used inside SELECT."],
+  ["Stored procedures","Unlike a function, a PostgreSQL procedure can:","Commit or roll back transactions inside it",["Return a value with RETURN","Appear in a SELECT list","Accept parameters"],"Procedures (PostgreSQL 11+) support transaction control."],
+  ["ETL","In ETL, which step converts and cleans data into the needed format?","Transform",["Extract","Load","Index"],"Extract pulls the data, Transform reshapes it, and Load writes it to the target."],
+  ["Functions","A user-defined function that formats rental amounts as '$4.99' is an example of:","A transformation",["A constraint","A trigger","A join"],"Transformations turn raw data into a business-friendly format."],
+  ["Aggregation","Which builds a total per store from detail rows?","`SUM(amount) ... GROUP BY store_id`",["`COUNT(store_id) ... ORDER BY amount`","`MAX(amount) ... WHERE store_id`","`SUM(store_id) ... GROUP BY amount`"],"Aggregate the measure and group by the dimension."],
+  ["Tables","Which quickly removes all rows while keeping the table structure?","TRUNCATE",["DROP","DELETE TABLE","ALTER"],"TRUNCATE skips row-by-row deletes. DROP removes the table itself."],
+  ["Reporting","How does a detailed table differ from a summary table?","Detailed holds row-level data; summary holds aggregated results",["Detailed is aggregated; summary is row-level","Both must hold the same rows","Summary tables can't be updated"],"The summary answers the business question at a glance."],
+  ["Scheduling","What can run a refresh procedure on a schedule in PostgreSQL?","pgAgent or the pg_cron extension",["A CHECK constraint","A view","A foreign key"],"Refreshes are usually scheduled to match how often the report is needed."],
+  ["Joins","Joining rental, payment and customer tables for a report requires:","Matching foreign keys to primary keys",["Identical column orders","The same number of rows","A UNION"],"Joins connect tables on related keys."],
+  ["Data types","Best PostgreSQL type for the moment a rental happened:","TIMESTAMP",["VARCHAR","INTEGER","BOOLEAN"],"Store dates as dates so you can filter and compute intervals."],
+  ["Views","What is a key difference between a view and a materialized view?","A materialized view stores results and must be refreshed",["A view stores its data on disk","A materialized view can't be queried","Views can't use joins"],"`REFRESH MATERIALIZED VIEW` updates the stored copy."],
+  ["Business value","Why keep a summary table in sync with a trigger instead of rebuilding it by hand?","The report stays current without manual work",["Triggers make tables smaller","It removes the need for primary keys","It speeds up INSERTs"],"Triggers add a small write cost in exchange for always-fresh results."]]},
+ D279:{name:'User Interface Design',term:'Term 7',bank:[
+  ["Principles","Placing related controls close together uses which Gestalt principle?","Proximity",["Similarity","Closure","Continuity"],"Items near each other are seen as a group."],
+  ["Hierarchy","What mainly makes a primary button stand out?","Higher visual weight: size, color, contrast",["More text on it","A smaller font","Placing it last"],"Visual hierarchy guides the eye to the most important action."],
+  ["Accessibility","What is the WCAG AA minimum contrast ratio for normal body text?","4.5:1",["3:1","2:1","7:1"],"7:1 is the AAA level. 3:1 is the AA minimum for large text."],
+  ["Accessibility","Every meaningful image needs:","Alt text that describes it",["A border","A caption above it","A tooltip"],"Screen readers read alt text. Decorative images get an empty alt."],
+  ["Wireframes","A low-fidelity wireframe mainly shows:","Layout and structure, not final visuals",["Final colors and fonts","Working code","Marketing copy only"],"Low fidelity keeps feedback on structure, not style."],
+  ["Prototypes","What is a clickable prototype used for?","Testing flows with users before building",["Replacing the style guide","Deploying the site","Designing the database"],"Prototypes surface problems while they're still cheap to fix."],
+  ["Consistency","Using the same button style on every page supports which heuristic?","Consistency and standards",["Error prevention","Flexibility and efficiency","Help and documentation"],"Users shouldn't have to wonder whether different-looking things mean the same thing."],
+  ["Feedback","Showing a progress bar while a file uploads supports which heuristic?","Visibility of system status",["Recognition rather than recall","User control and freedom","Help and documentation"],"Tell users what's happening with timely feedback."],
+  ["Navigation","Breadcrumbs mainly help users:","See where they are and move back up levels",["Search faster","Log in","Change the language"],"They show the path through the site's hierarchy."],
+  ["Responsive","A layout that reflows for phone, tablet and desktop is called:","Responsive design",["Skeuomorphic design","Fixed-width design","Print design"],"Responsive layouts use fluid grids and media queries."],
+  ["Typography","About how long should lines of body text be for easy reading?","45 to 75 characters",["10 to 20 characters","120 to 150 characters","Any length works"],"Too short breaks the reading rhythm; too long makes it hard to find the next line."],
+  ["Color","Why shouldn't errors be shown with red color alone?","Color-blind users may miss them",["Red is hard to print","Red loads slowly","Browsers can't show red"],"Pair color with an icon or a text label."],
+  ["Style guides","What does a style guide or design system document?","Colors, type, components and usage rules",["Server settings","Sales targets","User passwords"],"It keeps every screen and every designer consistent."],
+  ["Forms","Where should form field labels go?","Visibly next to or above each field",["Only as placeholder text","At the bottom of the form","Inside a tooltip"],"Placeholder text disappears while typing, so it's a poor substitute for a label."],
+  ["Affordance","A button that looks pressable (shadow, raised shape) shows:","Affordance",["Proximity","Closure","Latency"],"Affordances signal how an element can be used."]]},
+ D479:{name:'User Experience Design',term:'Term 7',bank:[
+  ["Research","Which method best uncovers why users behave the way they do?","User interviews",["A/B tests","Analytics dashboards","Heatmaps"],"Qualitative interviews explain motivations. Quantitative tools show what happens."],
+  ["Personas","What is a persona?","A research-based archetype of a target user",["A real customer's account profile","A marketing slogan","A test script"],"Personas summarize goals, needs and pain points found in research."],
+  ["Journey maps","What does a customer journey map show?","The steps, actions and feelings across an experience",["The server architecture","Only the checkout page","Competitor prices"],"It reveals pain points and opportunities across every touchpoint."],
+  ["Usability testing","About how many users does one small usability test need to find most major problems?","5",["50","1","500"],"The common guideline: about 5 users per round uncover most major issues."],
+  ["Usability testing","During a think-aloud test, the facilitator should:","Ask users to narrate their thoughts without leading them",["Show users the right path","Fix bugs live","Answer every question for them"],"Leading the participant biases the results."],
+  ["Information architecture","What is card sorting used for?","Grouping content into categories that make sense to users",["Testing page speed","Choosing brand colors","Writing code"],"In an open sort users create the groups; a closed sort tests existing ones."],
+  ["Design thinking","Which stage comes first in design thinking?","Empathize",["Prototype","Test","Ideate"],"Empathize, Define, Ideate, Prototype, Test."],
+  ["Problem framing","'How might we help commuters find parking faster?' is an example of:","A How Might We problem statement",["A persona","A KPI","A wireframe"],"HMW questions frame problems as opportunities."],
+  ["Metrics","What does task success rate measure?","The percent of users who complete a task",["Time spent on the site","Page views","Number of clicks only"],"Pair it with time on task and error rate."],
+  ["Heuristics","An expert reviewing a design against usability principles is doing a:","Heuristic evaluation",["Card sort","Survey","Diary study"],"It's fast and cheap, but it doesn't replace testing with real users."],
+  ["Accessibility","Designing so people of all abilities can use a product is called:","Inclusive (accessible) design",["Responsive design","Flat design","Gamification"],"Accessibility features often help everyone (the curb-cut effect)."],
+  ["Research","What is a survey best for?","Collecting quantitative data from many people",["Watching users complete tasks","Deep motivations from a few users","Testing a prototype's flow"],"Surveys scale well but miss the 'why'."],
+  ["Iteration","After usability testing finds problems, what comes next?","Revise the design and test again",["Launch right away","Delete the prototype","Write the final code"],"UX work is iterative."],
+  ["A/B testing","What does an A/B test compare?","Two versions, to see which performs better on a metric",["Two personas","Two research methods","Two competitors"],"Change one variable so the result can be traced to it."],
+  ["Empathy maps","An empathy map captures what users:","Say, think, do and feel",["Buy, sell, return and review","Click, scroll, hover and type","Earn, spend, save and owe"],"It builds a shared understanding of the user."]]},
+ D286:{name:'Java Fundamentals',term:'Term 7',bank:[
+  ["Basics","Which method is the entry point of a Java application?","`public static void main(String[] args)`",["`public void start()`","`static int main()`","`void run(String args)`"],"The JVM looks for this exact signature."],
+  ["Types","What is `7 / 2` in Java when both are ints?","3",["3.5","4","3.0"],"Integer division drops the remainder. Use `7 / 2.0` to get 3.5."],
+  ["Strings","Which correctly compares the contents of two Strings?","`s1.equals(s2)`",["`s1 == s2`","`s1 = s2`","`s1.compare(s2)`"],"`==` compares references. `.equals()` compares the characters."],
+  ["Types","Which of these is a primitive type?","int",["String","Integer","ArrayList"],"The primitives are byte, short, int, long, float, double, char and boolean."],
+  ["Arrays","After `int[] a = new int[5];`, what is `a[0]`?","0",["null","undefined","A compile error"],"Numeric array elements default to 0."],
+  ["Arrays","What happens when you access `a[5]` in an array of length 5?","An ArrayIndexOutOfBoundsException",["It returns 0","It returns null","It wraps around to a[0]"],"Valid indexes run from 0 to length − 1."],
+  ["Collections","Which grows automatically as items are added?","ArrayList",["int[]","String","char"],"Arrays have a fixed size. ArrayList resizes as needed."],
+  ["OOP","A class's constructor:","Has the same name as the class and no return type",["Must return void","Is invoked with `call`","Can take only one parameter"],"Constructors set up new objects."],
+  ["OOP","Which access modifier hides a field from other classes?","private",["public","protected","static"],"Encapsulation: private fields with public getters and setters."],
+  ["OOP","`class Dog extends Animal` is an example of:","Inheritance",["Encapsulation","Overloading","Casting"],"Dog inherits Animal's fields and methods."],
+  ["OOP","Two methods with the same name but different parameter lists are an example of:","Overloading",["Overriding","Inheritance","Casting"],"Overriding replaces a parent method that has the same signature."],
+  ["Static","A `static` method:","Belongs to the class and can't use instance fields directly",["Must be called on an object","Can't take parameters","Runs automatically at startup"],"Call it on the class, like `Math.max(a, b)`."],
+  ["Exceptions","Which must be caught or declared with `throws`?","Checked exceptions such as IOException",["NullPointerException","ArithmeticException","All runtime exceptions"],"Runtime (unchecked) exceptions don't have to be declared."],
+  ["Loops","How many times does the body of `for (int i = 0; i < 4; i++)` run?","4",["3","5","Forever"],"i takes the values 0, 1, 2 and 3."],
+  ["Input","Which class is commonly used to read keyboard input?","Scanner",["Printer","Keyboard","Display"],"`Scanner sc = new Scanner(System.in);`"],
+  ["Final","What does `final` do to a variable?","It can't be reassigned after it's set",["It becomes static","It can't be read","It's garbage collected first"],"On a class, `final` blocks subclassing; on a method, it blocks overriding."]]}
+};
+function bankSet(code){return shuf(COURSES[code].bank).slice(0,15).map(([t,s,c,w,e])=>{const o=shuf([c,...w]);return{t,s,o,a:o.indexOf(c),e,bk:1}})}
+function setCourse(code){
+  if(!COURSES[code])return;if(window.closeNav)closeNav();try{localStorage.setItem('studyCourse',code)}catch(e){}
+  if(code!==course){course=code;focus=code==='C955'?(()=>{try{return localStorage.getItem('c955focus')||'mixed'}catch(e){return 'mixed'}})():'mixed';fresh()}
+  if(location.hash!=='#quiz')location.hash='#quiz';else scrollTo(0,0);
+}
+function drawSessions(){
+  const el=document.getElementById('sessions');if(!el)return;const groups={},runs=Object.values(HROWS);
+  Object.entries(COURSES).forEach(([k,c])=>{(groups[c.term]=groups[c.term]||[]).push([k,c])});
+  let h=`<section class="done"><h2><span class="dymo">Study sessions</span></h2><p>Pick a class to start a 15-question session. Scores land in Test results.</p></section>`;
+  Object.entries(groups).forEach(([term,list])=>{
+    h+=`<section class="done"><div class="dhead"><span class="dymo${term==='Term 5'?' dymo-blue':''}">${term}</span></div>`+list.map(([k,c])=>{
+      const mine=runs.filter(e=>(e.course||'C955')===k).sort((a,b)=>b.start-a.start),last=mine[0];
+      const info=mine.length?`${mine.length} session${mine.length>1?'s':''}, last ${esc(last.correct)}/${esc(last.total)} (${esc(last.pct)}%)`:'no sessions yet';
+      const cnt=c.bank?`${c.bank.length}-question bank`:'endless generated questions';
+      return `<div class="ses-row"><span class="dcode">${k}</span><span class="ses-name">${c.name}<small>${cnt}, ${info}</small></span><button type="button" class="dymo dymo-btn ses-go" data-course="${k}">${k===course?'continue':'start'}</button></div>`}).join('')+`</section>`});
+  el.innerHTML=h;
+}
+let Q,state,run={start:null,end:null},lastChecked=-1,justFinished=false,focus=(()=>{try{return localStorage.getItem('c955focus')||'mixed'}catch(e){return 'mixed'}})(),course=(()=>{try{return localStorage.getItem('studyCourse')||'C955'}catch(e){return 'C955'}})();
+if(!COURSES[course])course='C955';
 const MARK_OK='<svg class="pen-mark" viewBox="0 0 48 48" aria-hidden="true"><path class="ink good" style="--t:.1s" pathLength="1" d="M7 9 C18 7,32 6,42 6 C43 18,43 30,42 42 C30 43,18 43,7 42 C6 30,6 19,8 8"/><path class="ink good" style="--t:.45s" pathLength="1" d="M13 25 C16 28,19 32,21 35 C26 26,31 18,38 10"/></svg>';
 const MARK_NO='<svg class="pen-mark" viewBox="0 0 48 48" aria-hidden="true"><path class="ink" style="--t:.1s" pathLength="1" d="M7 9 C18 7,32 6,42 6 C43 18,43 30,42 42 C30 43,18 43,7 42 C6 30,6 19,8 8"/><path class="ink" style="--t:.45s" pathLength="1" d="M14 14 C21 21,28 28,35 35"/><path class="ink" style="--t:.65s" pathLength="1" d="M35 13 C28 20,20 27,13 34"/></svg>';
 const PEN_CIRCLE='<svg class="pen-circle" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path class="ink" style="--t:.35s" pathLength="1" vector-effect="non-scaling-stroke" d="M24 5 C80 0,178 1,195 15 C204 29,150 38,92 37 C30 36,1 30,5 18 C9 7,42 2,74 4"/></svg>';
@@ -635,7 +821,7 @@ function drawReview(scroll){
     list.forEach(({q,i})=>{
       const ok=q.pick===q.a,o=Array.isArray(q.o)?q.o:[];let tb='';
       try{const t=q.tbl?JSON.parse(q.tbl):null;if(Array.isArray(t))tb=`<div class="ctw"><table class="ct">${t.map((r,ri)=>'<tr>'+(Array.isArray(r)?r:[]).map(x=>ri&&ri<t.length-0?`<td>${esc(x)}</td>`:`<th>${esc(x)}</th>`).join('')+'</tr>').join('')}</table></div><p class="stem">${esc(q.s2||'')}</p>`}catch(err){}
-      h+=`<article class="q rv-q ${ok?'right':'wrong'}"><div class="meta"><b>Q${i+1}</b><span>${esc(q.t)}</span></div><p class="stem">${esc(q.s)}</p>${tb}<div class="opts locked">${o.map((x,j)=>{const c=j===q.a?'ok':j===q.pick?'no':'';return `<label class="${c}"><input type="radio" disabled ${j===q.pick?'checked':''}>${esc(x)}${c==='no'?PEN_CIRCLE:''}</label>`}).join('')}</div>${ok?MARK_OK:MARK_NO}<div class="exp"><strong class="${ok?'ok':'no'}">${ok?'Correct.':(q.pick==null?'Skipped. Answer: ':'Wrong. Answer: ')+esc(o[q.a])}</strong>${safeExp(q.e)}</div></article>`;
+      h+=`<article class="q rv-q ${ok?'right':'wrong'}"><div class="meta"><b>Q${i+1}</b><span>${esc(q.t)}</span></div><p class="stem">${q.bk?codeify(esc(q.s)):esc(q.s)}</p>${tb}<div class="opts locked">${o.map((x,j)=>{const c=j===q.a?'ok':j===q.pick?'no':'';return `<label class="${c}"><input type="radio" disabled ${j===q.pick?'checked':''}>${q.bk?codeify(esc(x)):esc(x)}${c==='no'?PEN_CIRCLE:''}</label>`}).join('')}</div>${ok?MARK_OK:MARK_NO}<div class="exp"><strong class="${ok?'ok':'no'}">${ok?'Correct.':(q.pick==null?'Skipped. Answer: ':'Wrong. Answer: ')+(q.bk?codeify(esc(o[q.a])):esc(o[q.a]))}</strong>${q.bk?codeify(esc(q.e||'')):safeExp(q.e)}</div></article>`;
     });
   }
   box.innerHTML=h;if(scroll)box.scrollIntoView({behavior:'smooth',block:'start'});
@@ -647,7 +833,7 @@ const fmtD=ms=>{const s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600),m=M
 function loadHist(){try{return JSON.parse(localStorage.getItem('c955hist')||'[]')}catch(e){return[]}}
 function saveHist(h){try{localStorage.setItem('c955hist',JSON.stringify(h))}catch(e){}}
 function record(ok,N,miss){
-  const e={id:String(run.end),start:run.start,end:run.end,startISO:new Date(run.start).toISOString(),endISO:new Date(run.end).toISOString(),durationSec:Math.round((run.end-run.start)/1000),correct:ok,total:N,pct:Math.round(ok/N*100),missed:miss,results:Q.map((q,i)=>({topic:q.t,correct:state[i].pick===q.a})),qs:qLite(),focus,focusLabel:(FOCUS[focus]||FOCUS.mixed).label};
+  const e={id:String(run.end),start:run.start,end:run.end,startISO:new Date(run.start).toISOString(),endISO:new Date(run.end).toISOString(),durationSec:Math.round((run.end-run.start)/1000),correct:ok,total:N,pct:Math.round(ok/N*100),missed:miss,results:Q.map((q,i)=>({topic:q.t,correct:state[i].pick===q.a})),qs:qLite(),focus,course,focusLabel:course==='C955'?(FOCUS[focus]||FOCUS.mixed).label:course+' '+COURSES[course].name};
   const h=loadHist();justFinished=true;RV.id=e.id;RV.missedOnly=true;if(window.pingResults)pingResults();h.unshift({...e,synced:false});saveHist(h);sync();drawHist();if(window.fxBurst)fxBurst(e.pct>=80?90:45);
 }
 async function sync(){
@@ -709,7 +895,7 @@ function drawChartsOld(rows){
 }
 const TOPICS=["Conditional probability","Independence","Two-way table","Without replacement","Sample space","Empirical rule","Median","Mode","Regression prediction","Residual","Correlation strength","Inequality graph","Bayes' rule"];
 const TC=["#e0457b","#f08c2e","#e3b91c","#6fb83a","#22a88a","#2b96d0","#4a5fd6","#8a52cf","#c24fb3","#a5683a","#5c7080","#d23b3b","#7c8c1a"];
-const topicColor=t=>{const i=TOPICS.indexOf(t);return i<0?'#8a8a8a':TC[i]};
+const topicColor=t=>{const i=TOPICS.indexOf(t);return i<0?TC[[...String(t)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)%TC.length]:TC[i]};
 let uidN=0;
 function hatch(defs,color,ang){const id='hx'+(++uidN),p=el('pattern',{id,patternUnits:'userSpaceOnUse',width:6,height:6,patternTransform:`rotate(${ang})`},defs);el('rect',{width:6,height:6,fill:color,'fill-opacity':.3},p);el('line',{x1:1,y1:0,x2:1,y2:6,stroke:color,'stroke-width':2.2,'stroke-opacity':.8},p);return `url(#${id})`}
 function dymo(svg,x,y,text,tape){const g=el('g',{},svg),r=el('rect',{x,y,height:20,rx:2,fill:tape||'#1e1f22'},g),T=text.toUpperCase();
@@ -779,17 +965,17 @@ function tick(){const t=document.getElementById('timer');t.classList.toggle('run
 const quiz=document.getElementById('quiz');
 function render(){
   const N=Q.length;quiz.innerHTML='';
-  {const sn=document.getElementById('setNote'),F=FOCUS[focus];if(sn)sn.textContent='Powered by Claude, over-caffeination, procrastination and self-imposed anxiety';const fs=document.getElementById('focusSel');if(fs&&fs.value!==focus)fs.value=focus}
+  {const sn=document.getElementById('setNote'),F=FOCUS[focus];if(sn)sn.textContent='Powered by Claude, over-caffeination, procrastination and self-imposed anxiety';const fs=document.getElementById('focusSel');if(fs&&fs.value!==focus)fs.value=focus;const ct=document.getElementById('courseTag');if(ct){ct.textContent=course;ct.title=(COURSES[course]||{}).name||''}const fl=document.querySelector('.bar .focus-l');if(fl)fl.hidden=course!=='C955';document.querySelectorAll('.sn-list a[data-course]').forEach(a=>a.toggleAttribute('data-active',a.dataset.course===course))}
   Q.forEach((q,i)=>{
     const st=state[i],c=document.createElement('article');
     c.className='q'+(st.checked?(st.pick===q.a?' right':' wrong'):'')+(i===lastChecked?' just':'');c.style.setProperty('--i',i);
-    let h=`<div class="meta"><b>Q${i+1}</b><span>${q.t}</span></div><p class="stem">${q.s}</p>`;
+    let h=`<div class="meta"><b>Q${i+1}</b><span>${q.t}</span></div><p class="stem">${QH(q,q.s)}</p>`;
     if(q.tbl)h+=`<div class="ctw"><table class="ct">${q.tbl.map((r,ri)=>'<tr>'+r.map(x=>ri&&ri<q.tbl.length?`<td>${x}</td>`:`<th>${x}</th>`).join('')+'</tr>').join('')}</table></div><p class="stem">${q.s2}</p>`;
     h+=`<div class="opts${st.checked?' locked':''}">`+q.o.map((o,j)=>{
       let cls='';if(st.checked){if(j===q.a)cls='ok';else if(j===st.pick)cls='no'}
-      return `<label class="${cls}"><input type="radio" id="q${i}o${j}" name="q${i}" value="${j}" ${st.pick===j?'checked':''} ${st.checked?'disabled':''}>${o}${cls==='no'?PEN_CIRCLE:''}</label>`;
+      return `<label class="${cls}"><input type="radio" id="q${i}o${j}" name="q${i}" value="${j}" ${st.pick===j?'checked':''} ${st.checked?'disabled':''}>${QH(q,o)}${cls==='no'?PEN_CIRCLE:''}</label>`;
     }).join('')+'</div>';
-    if(st.checked)h+=(st.pick===q.a?MARK_OK:MARK_NO)+`<div class="exp"><strong class="${st.pick===q.a?'ok':'no'}">${st.pick===q.a?'Correct.':'Wrong. Answer: '+q.o[q.a]}</strong>${q.e}</div>`;
+    if(st.checked)h+=(st.pick===q.a?MARK_OK:MARK_NO)+`<div class="exp"><strong class="${st.pick===q.a?'ok':'no'}">${st.pick===q.a?'Correct.':'Wrong. Answer: '+QH(q,q.o[q.a])}</strong>${QH(q,q.e)}</div>`;
     else h+=`<button class="check" type="button" ${st.pick===null?'disabled':''}>check</button>`;
     c.innerHTML=h;
     c.querySelectorAll('input').forEach(inp=>inp.addEventListener('change',()=>{if(!run.start){run.start=Date.now();tick()}st.pick=+inp.value;c.querySelector('.check').disabled=false;save()}));
@@ -811,13 +997,14 @@ function render(){
     d.hidden=false;
   }else d.hidden=true;
 }
-function save(){try{localStorage.setItem('c955v2',JSON.stringify({Q,state,run,focus}))}catch(e){}clearTimeout(save.t);save.t=setTimeout(pushCurrent,1500)}
-const qLite=()=>Q.map((q,i)=>({t:q.t,s:q.s,s2:q.s2||'',tbl:q.tbl?JSON.stringify(q.tbl):'',o:q.o,a:q.a,pick:state[i].pick,checked:!!state[i].checked,e:q.e}));
-function pushCurrent(){if(!DB||!Q)return;DB.doc('current/set').set({updated:Date.now(),start:run.start||null,end:run.end||null,qs:qLite()}).catch(()=>{})}
+function save(){try{localStorage.setItem('c955v2',JSON.stringify({Q,state,run,focus,course}))}catch(e){}clearTimeout(save.t);save.t=setTimeout(pushCurrent,1500)}
+const qLite=()=>Q.map((q,i)=>({t:q.t,s:q.s,s2:q.s2||'',tbl:q.tbl?JSON.stringify(q.tbl):'',o:q.o,a:q.a,pick:state[i].pick,checked:!!state[i].checked,e:q.e,bk:!!q.bk}));
+function pushCurrent(){if(!DB||!Q)return;DB.doc('current/set').set({updated:Date.now(),start:run.start||null,end:run.end||null,course,qs:qLite()}).catch(()=>{})}
 function fresh(){Q=makeSet();state=Q.map(()=>({pick:null,checked:false}));run={start:null,end:null};tick();save();enter();render();scrollTo(0,0)}
-try{const s=JSON.parse(localStorage.getItem('c955v2')||'null');if(s&&Array.isArray(s.Q)&&s.Q.length&&s.state.length===s.Q.length){Q=s.Q;state=s.state;if(s.run)run=s.run;if(s.focus&&FOCUS[s.focus])focus=s.focus}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('c955v2')||'null');if(s&&Array.isArray(s.Q)&&s.Q.length&&s.state.length===s.Q.length){Q=s.Q;state=s.state;if(s.run)run=s.run;if(s.focus&&FOCUS[s.focus])focus=s.focus;if(s.course&&COURSES[s.course])course=s.course}}catch(e){}
 if(!Q)fresh();else{enter();render()}
 document.getElementById('new').addEventListener('click',fresh);
+document.addEventListener('click',ev=>{const a=ev.target.closest('[data-course]');if(!a)return;ev.preventDefault();setCourse(a.dataset.course)});
 {const fs=document.getElementById('focusSel');Object.entries(FOCUS).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v.label;fs.appendChild(o)});fs.value=focus;fs.addEventListener('change',()=>{focus=fs.value;try{localStorage.setItem('c955focus',focus)}catch(e){}fresh()})}
 tick();setInterval(tick,1000);drawHist();
 document.getElementById('hist').addEventListener('click',ev=>{
@@ -951,15 +1138,15 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawHist);
       const b=e.target.closest('button.dmk');if(!b)return;const k=b.dataset.code;if(!codes[k])return;
       OV[k]=NEXT[finalSt(k)];saveOv();render();const nb=$('degree').querySelector(`button.dmk[data-code="${k}"]`);if(nb)nb.focus();
     });
-    function applyView(){const v=location.hash==='#degree'?'degree':location.hash==='#results'?'results':'quiz',B=document.body,prev=B.dataset.view||'';B.dataset.view=v;
-      B.classList.toggle('view-degree',v==='degree');B.classList.toggle('view-results',v==='results');
-      [['snDeg','degree'],['snRes','results'],['snTestTab','results'],['snC955','quiz']].forEach(([id,k])=>{const x=$(id);if(x){if(k===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')}});
-      if(prev&&prev!==v)scrollTo(0,0);if(v==='results'){drawHist();if(window.clearResultsPing)clearResultsPing()}}
+    function applyView(){const v=location.hash==='#degree'?'degree':location.hash==='#results'?'results':location.hash==='#sessions'?'sessions':'quiz',B=document.body,prev=B.dataset.view||'';B.dataset.view=v;
+      B.classList.toggle('view-degree',v==='degree');B.classList.toggle('view-results',v==='results');B.classList.toggle('view-sessions',v==='sessions');
+      [['snDeg','degree'],['snRes','results'],['snTestTab','results'],['snSes','sessions'],['snSesTab','sessions']].forEach(([id,k])=>{const x=$(id);if(x){if(k===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')}});
+      if(prev&&prev!==v)scrollTo(0,0);if(v==='results'){drawHist();if(window.clearResultsPing)clearResultsPing()}if(v==='sessions')drawSessions()}
     addEventListener('hashchange',applyView);
     render();applyView();
     (async()=>{try{const db=(typeof claude!=='undefined'&&claude.use)?await claude.use('db'):null;if(!db)return;dbRef=db.doc('degree/overrides');
       dbRef.onSnapshot(s=>{if(s.exists){const d=s.data();OV=clean(d&&d.ov);try{localStorage.setItem('degreeOv',JSON.stringify(OV))}catch(e){}render()}else if(Object.keys(OV).length)saveOv()},()=>{})}catch(e){}})();
-  })();$('snDeg').addEventListener('click',()=>setNav(false));$('snRes').addEventListener('click',()=>setNav(false));$('snTestTab').addEventListener('click',()=>setNav(false));
+  })();$('snDeg').addEventListener('click',()=>setNav(false));$('snRes').addEventListener('click',()=>setNav(false));$('snTestTab').addEventListener('click',()=>setNav(false));$('snSes').addEventListener('click',()=>setNav(false));$('snSesTab').addEventListener('click',()=>setNav(false));window.closeNav=()=>setNav(false);
   window.pingResults=()=>{try{localStorage.setItem('resultsPing','1')}catch(e){}$('snTestTab').classList.add('ping');$('snRes').classList.add('ping')};
   window.clearResultsPing=()=>{try{localStorage.removeItem('resultsPing')}catch(e){}$('snTestTab').classList.remove('ping');$('snRes').classList.remove('ping')};
   try{if(localStorage.getItem('resultsPing')==='1'){if(location.hash==='#results')clearResultsPing();else{$('snTestTab').classList.add('ping');$('snRes').classList.add('ping')}}}catch(e){}
