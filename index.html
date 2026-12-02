@@ -422,6 +422,7 @@ body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view
     <p class="sn-h">General knowledge</p>
     <ul class="sn-list">
       <li><a href="#quiz" data-course="KETO">Keto basics<small>16 questions</small></a></li>
+      <li><a href="#quiz" data-course="ELEC">Reading electrical diagrams<small>23 questions</small></a></li>
     </ul>
     <button class="sn-btn" id="openSettings" type="button">⚙ settings</button>
   </div>
@@ -806,6 +807,30 @@ COURSES.KETO={name:'Keto basics',term:'General',gen:1,bank:[
   ["Sweeteners","Which sweetener has little effect on blood sugar?","Erythritol",["Honey","Maple syrup","Table sugar"],"Erythritol is a sugar alcohol that's mostly passed unchanged. Some studies have raised questions about heavy use, so moderation is wise."],
   ["Adaptation","What does 'fat-adapted' mean?","The body has adjusted to running on fat and ketones, usually after a few weeks",["You ate a high-fat meal once","You lost weight on day one","Your ketones are at zero"],"Early weight loss is mostly water; adapting takes longer."],
   ["Safety","Who should talk to a doctor before starting keto?","People taking diabetes or blood pressure medication",["Nobody","Only athletes","Only people over 80"],"Cutting carbs can change medication needs quickly, for example with insulin or SGLT2 inhibitors."]]};
+COURSES.ELEC={name:'Reading electrical diagrams',term:'General',gen:1,bank:[
+  ["Symbols","On a US-style schematic, a zigzag line is a:","Resistor",["Capacitor","Inductor","Fuse"],"ANSI schematics draw resistors as zigzags. IEC drawings use a plain rectangle."],
+  ["Symbols","Two short parallel plates across a wire (one may be curved) represent a:","Capacitor",["Resistor","Battery cell","Switch"],"A curved plate or a + sign marks a polarized (electrolytic) capacitor. Install it the right way round."],
+  ["Symbols","A triangle pointing at a bar is a:","Diode",["Transistor","Ground","Fuse"],"Conventional current flows the way the triangle points. The bar is the cathode, marked by the stripe on the part."],
+  ["Symbols","Three stacked horizontal lines that get shorter are the symbol for:","Ground",["Battery","Capacitor","Antenna"],"Ground is the 0 V reference that other voltages are measured from."],
+  ["Symbols","A circle with a ~ wave inside is a:","AC voltage source",["DC battery","Lamp","Motor"],"A DC battery is drawn as alternating long and short lines."],
+  ["Symbols","Two coils drawn side by side with parallel lines between them form a:","Transformer",["Relay","Capacitor","Diode bridge"],"The lines show an iron core. The turns ratio sets the voltage ratio."],
+  ["Connections","Two wires cross on a schematic with a dot at the crossing. This means:","They are connected",["They cross without touching","The wire is fused there","It's a test point"],"A dot (junction) means connected. No dot means the wires just cross."],
+  ["Reference designators","What do R7, C3, D2 and U5 identify?","Resistor 7, capacitor 3, diode 2, integrated circuit 5",["Revision numbers","Wire colors","Test voltages"],"Common letters: R resistor, C capacitor, L inductor, D diode, Q transistor, U IC, K relay, F fuse, J/P connector, T transformer."],
+  ["Reference designators","What does K1 usually refer to?","A relay",["A capacitor","A key switch","A ground point"],"K is the standard designator for relays and contactors."],
+  ["Connectors","On a drawing, J3-4 most likely means:","Pin 4 of connector J3",["4 volts on jumper 3","The junction of wires 3 and 4","Revision 3, page 4"],"Connector designator first, then the pin number."],
+  ["Switches","How is a normally open (NO) contact drawn?","With a gap that closes only when actuated",["Already closed","As a straight wire","With a dot on it"],"Schematics show contacts in their de-energized (resting) state."],
+  ["Ohm's law","A 12 V source drives 3 A through a load. What is the resistance?","4 Ω",["36 Ω","0.25 Ω","15 Ω"],"R = V ÷ I = 12 ÷ 3."],
+  ["Ohm's law","How much power does a 24 V circuit drawing 2 A use?","48 W",["12 W","26 W","22 W"],"P = V × I = 24 × 2."],
+  ["Series & parallel","Three 100 Ω resistors in series total:","300 Ω",["33.3 Ω","100 Ω","1 kΩ"],"Series resistances add."],
+  ["Series & parallel","Two 100 Ω resistors in parallel total:","50 Ω",["200 Ω","100 Ω","25 Ω"],"Equal resistors in parallel: R ÷ the number of resistors."],
+  ["Series & parallel","In a series circuit, what is the same through every component?","Current",["Voltage","Power","Resistance"],"Voltage divides across series parts. In parallel, voltage is the same and current divides."],
+  ["Multimeter","To measure current, the multimeter is connected:","In series, so the current flows through it",["In parallel across the load","Across the power supply terminals","With the circuit unpowered"],"Measure voltage in parallel and current in series. Put the leads in the amps jack."],
+  ["Continuity","When should a continuity or resistance test be done?","With the circuit de-energized",["With full power applied","Only at high voltage","With the meter set to amps"],"Ohms mode uses the meter's own small source. Outside voltage gives false readings and can damage the meter."],
+  ["Block diagrams","What does a block diagram show?","The major sections and how signals flow between them",["Every resistor value","Exact wire routing","Only part numbers"],"Use the block diagram to narrow a fault to a section, then the schematic to find the part."],
+  ["Wiring diagrams","How does a wiring diagram differ from a schematic?","It shows physical connections: connectors, pins and wire colors",["It shows only logic gates","It has no wires","There is no difference"],"A schematic shows how a circuit works. A wiring diagram shows where things physically connect."],
+  ["Troubleshooting","Which method isolates a fault fastest along a signal path?","Half-splitting: test at the midpoint, then halve again",["Replacing parts at random","Starting with the most expensive part","Testing only the final output"],"Each test cuts the suspect area in half."],
+  ["Safety","Before working on equipment that stores energy, you should:","Lock out/tag out and verify zero energy, including discharged capacitors",["Just switch it off","Work with one hand and proceed","Wear gloves and proceed"],"High-voltage capacitors, like those in X-ray power supplies, can hold a lethal charge after shutdown."],
+  ["ESD","Why wear a grounded wrist strap when handling circuit boards?","To keep static discharge from damaging components",["To protect you from high voltage","To improve solder joints","To measure continuity"],"An ESD strap protects parts. It is not a high-voltage safety device."]]};
 function bankSet(code){return shuf(COURSES[code].bank).slice(0,15).map(([t,s,c,w,e])=>{const o=shuf([c,...w]);return{t,s,o,a:o.indexOf(c),e,bk:1}})}
 function setCourse(code){
   if(!COURSES[code])return;if(window.closeNav)closeNav();try{localStorage.setItem('studyCourse',code)}catch(e){}
