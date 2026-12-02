@@ -1,14 +1,14 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Custom Quiz App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Permanent+Marker&family=Courier+Prime:wght@400;700&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Noto+Sans+JP:wght@400;700&family=Permanent+Marker&family=Courier+Prime:wght@400;700&family=Patrick+Hand&display=swap">
 <style>
 /* Layout: single reading column of question cards, sticky score bar on top */
 :root{
   --bg:#1a120c; --surface:rgba(46,31,21,.82); --fg:#f3e6d3; --muted:#bfa688; --line:#4d3626;
   --accent:#f2b45e; --accent-soft:rgba(242,180,94,.13); --sakura:#f4b6c2;
   --good:#a8cf86; --good-soft:rgba(140,180,100,.16); --bad:#ee93a3; --bad-soft:rgba(238,147,163,.15);
-  --display:"Permanent Marker",cursive; --body:"Courier Prime","Courier New",monospace; --mono:"Courier Prime","Courier New",monospace; --hand:"Patrick Hand","Caveat",cursive;
+  --display:"Permanent Marker",cursive; --body:"Courier Prime","Courier New","Noto Sans JP","Hiragino Sans","Yu Gothic",monospace; --mono:"Courier Prime","Courier New","Noto Sans JP","Hiragino Sans","Yu Gothic",monospace; --hand:"Patrick Hand","Caveat",cursive;
 }
 :root{color-scheme:dark}
 body{background:radial-gradient(120% 70% at 50% -10%,#4a2e17 0%,#2a1b10 38%,#170f09 75%) fixed,var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55;min-height:100vh}
@@ -319,6 +319,24 @@ body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view
 .ses-name small{display:block;font-size:12px;color:#5d574f;line-height:26px}
 .ses-go{line-height:24px!important;margin-top:1px}
 .q code,.exp code{font-family:var(--mono);background:rgba(43,31,20,.07);padding:0 3px;border-radius:2px}
+/* Session editor */
+.sheet-wide{width:min(720px,100%)!important}
+.chips{display:flex;flex-wrap:wrap;gap:6px 12px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--hand);font-size:17px;cursor:pointer}
+.chip input,.qrow input{accent-color:#2a4d8f}
+.qlist{display:flex;flex-direction:column;max-height:46vh;overflow:auto;border-top:1.5px dashed rgba(43,31,20,.3)}
+.qrow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 2px;border-bottom:1.5px dashed rgba(43,31,20,.3);font-size:14px;line-height:1.4}
+.qrow input{margin-top:3px}
+.qrow.off .qtxt{opacity:.45;text-decoration:line-through}
+.qtxt small{display:block;font-family:var(--hand);font-size:15px;color:#3d5f93}
+.qe,.ses-ed{font-size:15px!important;padding:2px 8px!important;line-height:20px!important}
+.qform{display:flex;flex-direction:column;gap:8px;padding:12px;margin:6px 0;background:#fff2a3;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.qform label{display:flex;flex-direction:column;gap:4px;font-family:var(--hand);font-size:17px}
+.qform input,.qform textarea{font:14px var(--mono);padding:5px 7px;border:1.5px solid #2e2a24;background:#fffdf6;color:#2e2a24;border-radius:0}
+.ef-tip,.ed-note{font-family:var(--hand);font-size:16px;margin:0}
+.ef-err{color:#c62828;font-family:var(--hand);font-size:17px;margin:0}
+.ef-acts{display:flex;gap:8px;flex-wrap:wrap}
+.ses-btns{display:inline-flex;gap:6px;align-items:center}
 /* Hollow answer bullets */
 .q .opts input[type=radio]{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:15px;height:15px;margin:0;border:1.7px solid #2e2a24;border-radius:50%;background:transparent;display:inline-grid;place-content:center;cursor:pointer}
 .q .opts input[type=radio]::before{content:"";width:7px;height:7px;border-radius:50%;background:#2e2a24;transform:scale(0);transition:transform .12s}
@@ -423,6 +441,15 @@ body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view
     <ul class="sn-list">
       <li><a href="#quiz" data-course="KETO">Keto basics<small>16 questions</small></a></li>
       <li><a href="#quiz" data-course="ELEC">Reading electrical diagrams<small>23 questions</small></a></li>
+      <li><a href="#quiz" data-course="TEST">Software testing<small>career skills</small></a></li>
+      <li><a href="#quiz" data-course="AIEV">AI tools and evals<small>career skills</small></a></li>
+      <li><a href="#quiz" data-course="CICD">CI/CD and cloud<small>career skills</small></a></li>
+      <li><a href="#quiz" data-course="SEC">Security basics<small>career skills</small></a></li>
+    </ul>
+    <p class="sn-h">Languages</p>
+    <ul class="sn-list">
+      <li><a href="#quiz" data-course="JPN">Japanese basics<small>日本語, 20 questions</small></a></li>
+      <li><a href="#quiz" data-course="SPA">Spanish basics<small>español, 20 questions</small></a></li>
     </ul>
     <button class="sn-btn" id="openSettings" type="button">⚙ settings</button>
   </div>
@@ -437,6 +464,7 @@ body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view
     <div class="acts"><button type="button" class="sn-btn" id="setReset">reset</button><button type="button" class="dymo dymo-btn" id="setDone">done</button></div>
   </div>
 </div>
+<div class="modal" id="deckEd" hidden role="dialog" aria-modal="true" aria-labelledby="deH"><div class="sheet sheet-wide" id="deBody"></div></div>
 <aside class="quote" id="quote" aria-label="Inspiration"><p id="qText" aria-live="polite"></p><div class="q-ctl"><button type="button" class="q-hide" id="qHide">hide</button><button type="button" class="q-next" id="qNext">next ›</button><button type="button" class="q-show" id="qShow">★ quote</button></div></aside>
 <div class="wrap">
   <header class="cover">
@@ -449,6 +477,7 @@ body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view
     <div class="track" id="track"></div>
     <button class="reset" id="reset" type="button">redo</button>
     <button class="reset" id="new" type="button">new set</button>
+    <button class="reset" id="editSes" type="button">edit set</button>
     <label class="focus-l">topic <select id="focusSel"></select></label>
   </div>
   <main id="quiz" style="display:flex;flex-direction:column;gap:18px"></main>
@@ -640,6 +669,7 @@ function gBayes(){
    e:`Picture 1,000 cases. ${C} are ${k.bad}, and ${hit} of them ${k.v}. The other ${1000-C} are ${k.oth}, and ${fp} of them ${k.v} too. ${cap(k.q)} share of all ${k.w}: ${hit} ÷ (${hit} + ${fp}) = <code>${p(ans)}</code>. Picking ${p(h)} flips the conditional: that's P(${k.x} | ${k.q}), not P(${k.q} | ${k.x}).`}}
 function makeSet(){
   if(course!=='C955'&&COURSES[course]&&COURSES[course].bank)return bankSet(course);
+  if(course==='C955'){const cc=cfgOf('C955');if(cc.n!==15||cc.offT.length)return c955Set(cc)}
   const F=FOCUS[focus];if(F&&F.g)return shuf(F.g.map(fn=>fn()));
   const g=[gCondProb,gCondCount,gIndep,gTwoWay,gEmpRange,gEmpPct,gEmpPct,gMedian,gMode,gReg,gResid,gCorr,gDraw,gIneq,pick([gCondProb,gCondCount,gTwoWay,gDraw,gBayes])];
   return shuf(g.map(f=>f()));
@@ -831,7 +861,121 @@ COURSES.ELEC={name:'Reading electrical diagrams',term:'General',gen:1,bank:[
   ["Troubleshooting","Which method isolates a fault fastest along a signal path?","Half-splitting: test at the midpoint, then halve again",["Replacing parts at random","Starting with the most expensive part","Testing only the final output"],"Each test cuts the suspect area in half."],
   ["Safety","Before working on equipment that stores energy, you should:","Lock out/tag out and verify zero energy, including discharged capacitors",["Just switch it off","Work with one hand and proceed","Wear gloves and proceed"],"High-voltage capacitors, like those in X-ray power supplies, can hold a lethal charge after shutdown."],
   ["ESD","Why wear a grounded wrist strap when handling circuit boards?","To keep static discharge from damaging components",["To protect you from high voltage","To improve solder joints","To measure continuity"],"An ESD strap protects parts. It is not a high-voltage safety device."]]};
-function bankSet(code){return shuf(COURSES[code].bank).slice(0,15).map(([t,s,c,w,e])=>{const o=shuf([c,...w]);return{t,s,o,a:o.indexOf(c),e,bk:1}})}
+COURSES.TEST={name:'Software testing',term:'General',gen:1,bank:[
+  ["Test types","A test that checks one function in isolation is a:","Unit test",["Integration test","End-to-end test","Load test"],"Unit tests are fast and isolate one piece. Integration tests check parts working together."],
+  ["Test types","Testing that the front end, API and database work together through a real user flow is:","An end-to-end test",["A unit test","A static type check","A lint check"],"E2E tests are the slowest but closest to what users do."],
+  ["Test pyramid","The test pyramid recommends having the most of which test type?","Unit tests",["End-to-end tests","Manual tests","UI snapshot tests"],"Many fast unit tests, fewer integration tests, a few slow E2E tests."],
+  ["TDD","What is the TDD cycle?","Red, green, refactor",["Code, ship, fix","Plan, build, deploy","Green, red, release"],"Write a failing test, make it pass with the simplest code, then clean up."],
+  ["pytest","How does pytest find tests by default?","Files named test_*.py with functions starting with test_",["Any .py file in the project","Functions decorated with @run","Files listed in tests.txt"],"Naming drives discovery. `pytest -k name` runs a subset."],
+  ["pytest","In pytest, how do you check that code raises ValueError?","`with pytest.raises(ValueError):`",["`assert raises ValueError`","`try: ... except: pass`","`pytest.expect(ValueError)`"],"The block fails the test if the exception isn't raised."],
+  ["Mocks","Why mock an external API in a unit test?","To keep the test fast, repeatable and independent of the network",["To make the API faster in production","To skip writing assertions","To raise code coverage automatically"],"Mocks replace slow or unreliable dependencies with controlled fakes."],
+  ["Fixtures","What is a pytest fixture used for?","Setting up reusable test data or resources",["Fixing failing tests automatically","Measuring speed","Deploying code"],"Request a fixture by naming it as a test function parameter."],
+  ["Coverage","What does 100% line coverage mean?","Every line ran during the tests, not that the code is correct",["The code has no bugs","Every edge case is tested","The tests can be deleted"],"Coverage shows what ran, not whether the assertions are meaningful."],
+  ["Jest","In Jest, which checks that two objects have the same contents?","`expect(a).toEqual(b)`",["`expect(a).toBe(b)`","`assert(a == b)`","`expect(a).same(b)`"],"`toBe` checks identity (===). `toEqual` compares deeply."],
+  ["Regression","What is a regression test for?","Making sure a fixed bug doesn't come back",["Testing speed under heavy load","Checking spelling","Measuring user satisfaction"],"Write a test that reproduces the bug before you fix it."],
+  ["Flaky tests","A test that passes and fails without any code change is:","Flaky",["Brittle by design","A smoke test","A mutation test"],"Common causes: timing, shared state, network calls and random data."],
+  ["Edge cases","Which inputs make good edge cases for a function that sums a list?","An empty list, one item, negatives and very large numbers",["Only typical lists","Only the example from the docs","Only random strings"],"Bugs hide at the boundaries."],
+  ["Reviewing AI code","What's the best first step before merging code an AI assistant wrote?","Read it, then run tests that cover its behavior",["Merge it if it compiles","Ask the AI whether it's correct","Check the line count"],"Treat AI output like a pull request from a new teammate."],
+  ["CI","Running tests automatically on every pull request is part of:","Continuous integration",["Manual QA","Version pinning","Code obfuscation"],"CI catches breaks before they reach main."]]};
+COURSES.AIEV={name:'AI tools and evals',term:'General',gen:1,bank:[
+  ["RAG","What does RAG stand for?","Retrieval-augmented generation",["Random answer generation","Recursive agent graph","Ranked attention gating"],"The model answers using documents retrieved for each question."],
+  ["RAG","Why use RAG instead of relying on the model alone?","It grounds answers in your own, up-to-date documents",["It makes the model smaller","It removes the need for prompts","It retrains the model's weights"],"Retrieval adds context at question time, with no retraining."],
+  ["Embeddings","In RAG, what are embeddings used for?","Finding text chunks with meaning similar to the question",["Encrypting documents","Compressing images","Counting tokens"],"Text becomes vectors; nearby vectors mean similar meaning."],
+  ["Chunking","Why split documents into chunks before indexing?","So retrieval returns focused passages that fit the context window",["To delete duplicates","To speed up typing","To shrink files on disk"],"Chunk size and overlap strongly affect answer quality."],
+  ["Hallucination","What is an LLM hallucination?","A confident answer that the facts or sources don't support",["A slow response","A refusal","A formatting error"],"Grounding and evals help catch it."],
+  ["Evals","What is an eval harness?","A repeatable test set and scoring that measures output quality",["A GPU cooling system","A prompt template","A chat interface"],"Run it on every change, like unit tests for AI behavior."],
+  ["Eval metrics","In RAG evals, 'faithfulness' measures whether:","The answer is supported by the retrieved context",["The answer is short","The user liked it","Retrieval was fast"],"Tools like Ragas score faithfulness and answer relevancy."],
+  ["Eval metrics","'Context recall' checks whether:","Retrieval found the information needed to answer",["The model remembers past chats","The answer repeats the question","The prompt is long enough"],"Low recall means fix retrieval before tuning the prompt."],
+  ["Golden sets","What is a golden dataset for evals?","Questions with known good answers used as the reference",["The model's training data","A list of API keys","Random user chats"],"Version it, and add cases from real failures."],
+  ["LLM-as-judge","Using an LLM to grade another LLM's output is called:","LLM-as-a-judge",["Self-training","Fine-tuning","Prompt injection"],"Useful at scale, but spot-check it against human grading."],
+  ["Prompt injection","What is prompt injection?","Text in the input or documents trying to override the app's instructions",["A prompt that's too long","An expired API key","Running out of tokens"],"Treat retrieved content as data, not commands."],
+  ["Non-determinism","Why can the same prompt give different outputs?","Sampling (temperature) adds randomness",["The internet changes the model","Prompts are encrypted","Tokens get lost"],"Lower temperature helps, and evals should run several samples."],
+  ["Tokens","What is a context window?","The most tokens the model can consider at once",["The model's training cutoff","The size of the chat box","The number of users allowed"],"The prompt, retrieved chunks and the answer all share it."],
+  ["Tool use","Letting a model call functions or APIs is called:","Tool use (function calling)",["Embedding","Distillation","Tokenizing"],"The app runs the function and hands the result back to the model."],
+  ["Verification","What's the strongest portfolio signal for AI-assisted coding?","Tests and evals that prove the AI-built system works",["The number of prompts used","Lines of code generated","Using the newest model"],"Employers want proof you can check AI output, not just produce it."]]};
+COURSES.CICD={name:'CI/CD and cloud',term:'General',gen:1,bank:[
+  ["CI/CD","What does continuous integration mean?","Merging small changes often, each automatically built and tested",["Deploying once a year","Testing only before a release","Copying files to a server by hand"],"Fast feedback keeps main working."],
+  ["CI/CD","What does continuous deployment mean?","Every change that passes the pipeline goes to production automatically",["Developers deploy by hand","Each release needs a meeting","Code is never deployed"],"Continuous delivery stops one step short, with a manual approval before release."],
+  ["GitHub Actions","Where do GitHub Actions workflow files live?","`.github/workflows/*.yml`",["`/actions.json`","`.git/hooks/`","`/ci/pipeline.txt`"],"Each YAML file defines its triggers (`on:`) and jobs."],
+  ["GitHub Actions","In a workflow, what does `on: pull_request` mean?","It runs when a pull request is opened or updated",["It runs only on release tags","It runs every hour","It deletes pull requests"],"Pair it with branch protection to block failing merges."],
+  ["Secrets","Where should an API key used in a pipeline be stored?","In the CI platform's encrypted secrets, read as an environment variable",["Hard-coded in the YAML","In the README","In a committed .env file"],"Committed secrets stay in Git history even after deletion."],
+  ["IaC","What does infrastructure as code mean?","Defining servers and cloud resources in versioned config files",["Writing apps in assembly","Drawing network diagrams","Clicking through the cloud console"],"It's repeatable, reviewable and easy to tear down."],
+  ["Terraform","What does `terraform plan` do?","Shows what would change without applying anything",["Deletes all resources","Deploys immediately","Formats the code"],"Review the plan, then run `terraform apply`."],
+  ["Terraform","What is Terraform state?","A record mapping your config to the real cloud resources",["A billing report","A log of user logins","A Docker image"],"Store it remotely with locking when working in a team."],
+  ["Containers","What is a Docker image?","A packaged app with its dependencies that runs the same everywhere",["A virtual machine's BIOS","A screenshot","Only a database backup"],"A Dockerfile builds the image; containers run from it."],
+  ["Branch protection","Requiring passing status checks before merging to main prevents:","Merging code that fails its tests",["All merges","Creating branches","Writing comments"],"Together with CI, it keeps main green."],
+  ["Environments","Why keep separate dev, staging and production environments?","To test changes safely before real users see them",["To raise the cloud bill","Because Git requires it","To store backups"],"Staging should mirror production closely."],
+  ["Rollback","A deploy breaks production. The fastest safe move is usually:","Roll back to the last known good version",["Debug live in production","Delete the database","Wait for users to report it"],"Restore service first, then fix forward."],
+  ["AWS","What is AWS IAM used for?","Controlling who and what can access which resources",["Hosting websites","Storing files","Running containers"],"Grant least privilege: only the permissions needed."],
+  ["AWS","Which AWS service stores files and static website assets?","S3",["EC2","IAM","RDS"],"EC2 is virtual servers; RDS is managed databases."],
+  ["Monitoring","After deploying, what do logs, metrics and alerts help you do?","Spot and diagnose problems quickly",["Write code faster","Skip testing","Drop CI"],"Observability closes the loop on CI/CD."]]};
+COURSES.SEC={name:'Security basics',term:'General',gen:1,bank:[
+  ["OWASP","What is the OWASP Top 10?","A widely used list of the most critical web app security risks",["A ranking of programming languages","A firewall product","An encryption algorithm"],"It's updated every few years and comes up often in interviews."],
+  ["Injection","What's the best defense against SQL injection?","Parameterized queries (prepared statements)",["Hiding error messages","Longer table names","Client-side validation only"],"Never build SQL by gluing in user input."],
+  ["XSS","Cross-site scripting (XSS) happens when:","User input is shown on a page as live HTML or script",["Two sites share a domain","A password is too short","A server runs out of memory"],"Escape output, and use textContent instead of innerHTML for user data."],
+  ["Access control","A user changes /orders/1042 to /orders/1043 and sees someone else's order. This is:","Broken access control",["SQL injection","XSS","A DDoS attack"],"Check authorization on the server for every request."],
+  ["Passwords","How should passwords be stored?","Hashed with a slow, salted algorithm like bcrypt or Argon2",["Encrypted with a reversible key","As plain text in a locked table","Hashed with MD5"],"Slow hashing makes cracking leaked hashes expensive."],
+  ["Secrets","An API key was committed to a public repo, then deleted. What now?","Revoke and rotate the key; deleting the commit isn't enough",["Nothing, it's deleted","Make the repo private","Rename the file"],"Git history and scrapers keep copies."],
+  ["Least privilege","What does the principle of least privilege mean?","Give each user or service only the access it needs",["Give admins everything","Remove all passwords","Share one account"],"It limits the damage if something is compromised."],
+  ["HTTPS","What does HTTPS provide?","Encryption in transit and proof of the server's identity",["Only faster page loads","Protection from all bugs","Encryption of stored data"],"TLS certificates prove who the server is."],
+  ["Auth","How do authentication and authorization differ?","Authentication confirms who you are; authorization decides what you can do",["They're the same thing","Authorization always comes first","Authentication is only for admins"],"Login comes first, then permissions."],
+  ["MFA","Multi-factor authentication combines:","Two or more of: something you know, have, or are",["Two passwords","A password and a username","Two browsers"],"Phishing-resistant MFA, like passkeys or security keys, is strongest."],
+  ["CSRF","Cross-site request forgery tricks a logged-in user's browser into:","Sending an unwanted request to a site they're signed in to",["Running code on the server","Leaking the database schema","Showing a fake login page"],"Defenses include SameSite cookies and anti-CSRF tokens."],
+  ["Dependencies","Why scan dependencies with tools like Dependabot or npm audit?","To catch known vulnerabilities in third-party packages",["To make installs faster","To remove unused CSS","To format code"],"Vulnerable and outdated components are on the OWASP Top 10."],
+  ["Input validation","Where must input validation be enforced?","On the server, even if the client also validates",["Only in the browser","Only in the database","Nowhere; trust users"],"Client-side checks can be bypassed."],
+  ["Logging","What should never appear in application logs?","Passwords, tokens and full card numbers",["Timestamps","Error codes","Request IDs"],"Logs are often readable by many people and tools."],
+  ["AI security","How should code from an AI assistant be treated?","Reviewed for security issues like any untrusted code",["Trusted because it compiles","Deployed directly","Exempt from code review"],"Check for injection, hard-coded secrets and unsafe defaults."]]};
+COURSES.JPN={name:'Japanese basics',term:'Languages',gen:1,bank:[
+  ["Hiragana","Which hiragana is 'a'?","あ",["い","お","め"],"The five vowels: あ a, い i, う u, え e, お o."],
+  ["Hiragana","How is か read?","ka",["sa","ta","na"],"The k-row: か ka, き ki, く ku, け ke, こ ko."],
+  ["Hiragana","How is し read?","shi",["si","chi","tsu"],"In the s-row, し is 'shi', not 'si'."],
+  ["Hiragana","How is つ read?","tsu",["tu","su","chi"],"The t-row: た ta, ち chi, つ tsu, て te, と to."],
+  ["Katakana","What is katakana mainly used for?","Foreign loanwords and names",["Grammar endings","Native verbs","Only numbers"],"Example: コーヒー (kōhī) = coffee."],
+  ["Greetings","What does おはようございます (ohayō gozaimasu) mean?","Good morning",["Good night","Thank you","Excuse me"],"With friends, just おはよう."],
+  ["Greetings","What does ありがとうございます (arigatō gozaimasu) mean?","Thank you (polite)",["Excuse me","You're welcome","Goodbye"],"Casual: ありがとう."],
+  ["Greetings","What does すみません (sumimasen) usually mean?","Excuse me / I'm sorry",["Good evening","Please","Delicious"],"Used to get attention, to apologize lightly, or even to thank someone."],
+  ["Greetings","Which phrase is said before eating?","いただきます (itadakimasu)",["ごちそうさま (gochisōsama)","おやすみ (oyasumi)","いってきます (ittekimasu)"],"ごちそうさまでした is said after the meal."],
+  ["Numbers","What number is 三 (さん, san)?","3",["2","4","10"],"一 ichi 1, 二 ni 2, 三 san 3, 四 yon/shi 4, 五 go 5."],
+  ["Numbers","How do you say 10?","じゅう (jū)",["ひゃく (hyaku)","せん (sen)","きゅう (kyū)"],"百 hyaku = 100, 千 sen = 1,000, 九 kyū = 9."],
+  ["Particles","In わたしは マイクです (watashi wa Maiku desu), what does は mark?","The topic of the sentence",["The object","A question","Past tense"],"As a particle it's written は but pronounced 'wa'."],
+  ["Particles","Which particle at the end of a sentence makes it a question?","か (ka)",["を (o)","に (ni)","の (no)"],"これは なんですか。= What is this?"],
+  ["Particles","Which particle marks the direct object, as in パンを たべます (I eat bread)?","を (o)",["が (ga)","へ (e)","と (to)"],"Written を, pronounced 'o'."],
+  ["Particles","What does の do in わたしの ほん?","Shows possession: my book",["Marks a question","Means 'and'","Marks a location"],"AのB means A's B."],
+  ["Verbs","What does たべます (tabemasu) mean?","To eat (polite)",["To drink","To go","To see"],"のみます = drink, いきます = go, みます = see."],
+  ["Verbs","How do you make たべます negative?","たべません (tabemasen)",["たべました (tabemashita)","たべたい (tabetai)","たべて (tabete)"],"-masu becomes -masen. -mashita is the past tense."],
+  ["Word order","What is the basic Japanese word order?","Subject, object, verb",["Subject, verb, object","Verb, subject, object","Object, verb, subject"],"The verb comes last: わたしは パンを たべます."],
+  ["Vocabulary","What does みず (mizu) mean?","Water",["Rice","Fish","Tea"],"ごはん = rice or a meal, さかな = fish, おちゃ = tea."],
+  ["Politeness","What does -さん (-san) after someone's name show?","Polite respect, like Mr. or Ms.",["That the person is a child","Close friendship only","It's their family name"],"Never add -san to your own name."]]};
+COURSES.SPA={name:'Spanish basics',term:'Languages',gen:1,bank:[
+  ["Greetings","What does '¿Cómo estás?' mean?","How are you? (informal)",["What's your name?","Where are you?","How old are you?"],"Formal: ¿Cómo está usted?"],
+  ["Greetings","When do you say 'Mucho gusto'?","When meeting someone for the first time",["When saying goodbye for good","When ordering food","When apologizing"],"It means 'nice to meet you'."],
+  ["Ser vs. estar","Which verb is used for lasting traits, as in 'Soy alto' (I'm tall)?","Ser",["Estar","Tener","Hacer"],"Estar is for states and locations: Estoy cansado (I'm tired)."],
+  ["Ser vs. estar","Which sentence correctly says 'I'm in Las Vegas'?","Estoy en Las Vegas.",["Soy en Las Vegas.","Tengo en Las Vegas.","Hay en Las Vegas."],"Location uses estar."],
+  ["Tener","How do you say 'I'm 30 years old'?","Tengo 30 años.",["Soy 30 años.","Estoy 30 años.","Hago 30 años."],"In Spanish you 'have' years: tener."],
+  ["Gender","Which article goes with 'casa' (house)?","la",["el","los","un"],"Most nouns ending in -a are feminine and -o masculine, with exceptions like el día."],
+  ["Gender","Which is correct?","el problema",["la problema","los problema","una problema"],"Many -ma words from Greek are masculine: el problema, el sistema."],
+  ["Plurals","What is the plural of 'el libro'?","los libros",["las libros","el libros","los libro"],"Both the article and the noun become plural."],
+  ["Adjectives","Where do most adjectives go?","After the noun: el coche rojo",["Always before the noun","At the end of the sentence","Before the article"],"They also match gender and number: las casas rojas."],
+  ["Verbs","Conjugate hablar for 'yo' in the present:","hablo",["habla","hablas","hablamos"],"-ar endings: -o, -as, -a, -amos, -áis, -an."],
+  ["Verbs","Conjugate comer for 'nosotros' in the present:","comemos",["comimos","comen","comes"],"-er endings: -o, -es, -e, -emos, -éis, -en."],
+  ["Verbs","What does 'Voy a estudiar' mean?","I'm going to study",["I studied","I study every day","I want to study"],"ir a + infinitive is the near future."],
+  ["Gustar","How do you say 'I like coffee'?","Me gusta el café.",["Yo gusto el café.","Me gusto el café.","Gusto me el café."],"Literally 'coffee pleases me'. Plural: Me gustan los tacos."],
+  ["Numbers","What number is 'quince'?","15",["50","5","14"],"cinco 5, catorce 14, cincuenta 50."],
+  ["Numbers","How do you say 100 on its own?","cien",["ciento","mil","diez"],"Ciento is used before other numbers: ciento uno (101). Mil = 1,000."],
+  ["Questions","What does '¿Dónde está el baño?' ask?","Where is the bathroom?",["When is the bathroom open?","How much is the bathroom?","Who is in the bathroom?"],"dónde = where, cuándo = when, cuánto = how much, quién = who."],
+  ["Questions","Which means 'why'?","por qué",["porque","qué","cuál"],"Porque, one word with no accent, means 'because'."],
+  ["Time","How do you say 'It's 3 o'clock'?","Son las tres.",["Es las tres.","Está las tres.","Hay las tres."],"Only 1 o'clock uses es: Es la una."],
+  ["Vocabulary","What does 'trabajo' mean?","Work / job",["Travel","Truck","Bread"],"Trabajo en un almacén = I work in a warehouse."],
+  ["Past tense","What does 'Ayer comí tacos' mean?","Yesterday I ate tacos.",["Tomorrow I'll eat tacos.","I eat tacos every day.","I want tacos today."],"The preterite 'yo' ending for -er and -ir verbs is -í."]]};
+let DECKCFG={};try{const o=JSON.parse(localStorage.getItem('deckCfg')||'{}');if(o&&typeof o==='object')DECKCFG=o}catch(e){}
+const hid=s=>'b'+[...String(s)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7).toString(36);
+function cfgOf(code){const d=DECKCFG[code]&&typeof DECKCFG[code]==='object'?DECKCFG[code]:{};return{n:typeof d.n==='number'?d.n:15,instant:!!d.instant,offT:Array.isArray(d.offT)?d.offT.map(String):[],offQ:Array.isArray(d.offQ)?d.offQ.map(String):[],edits:d.edits&&typeof d.edits==='object'?d.edits:{},added:Array.isArray(d.added)?d.added:[]}}
+function saveCfg(){DECKCFG._u=Date.now();try{localStorage.setItem('deckCfg',JSON.stringify(DECKCFG))}catch(e){}if(typeof DB!=='undefined'&&DB)DB.doc('custom/decks').set({cfg:JSON.parse(JSON.stringify(DECKCFG)),updated:DECKCFG._u}).catch(()=>{})}
+function setCfg(code,c){DECKCFG[code]=c;saveCfg()}
+const cleanQ=q=>({t:String(q.t||'Custom'),s:String(q.s||''),c:String(q.c||''),w:(Array.isArray(q.w)?q.w:[]).map(String).filter(Boolean).slice(0,3),e:String(q.e||'')});
+function getBank(code){const C=COURSES[code];if(!C||!C.bank)return[];const cfg=cfgOf(code);return C.bank.map(([t,s,c,w,e])=>{const id=hid(s),ed=cfg.edits[id];return ed?{id,...cleanQ(ed),edited:true}:{id,t,s,c,w,e}}).concat(cfg.added.filter(q=>q&&q.id).map(q=>({id:String(q.id),...cleanQ(q),custom:true})))}
+function bankSet(code){const cfg=cfgOf(code),all=getBank(code);let pool=all.filter(q=>!cfg.offQ.includes(q.id)&&!cfg.offT.includes(q.t));if(!pool.length)pool=all;return shuf(pool).slice(0,cfg.n||pool.length).map(q=>{const w=(q.w||[]).filter(x=>x&&x!==q.c),o=shuf([q.c,...w]);return{t:q.t,s:q.s,o,a:o.indexOf(q.c),e:q.e||'',bk:1}})}
+function c955Set(cfg){const F=FOCUS[focus],src=(F&&F.g)?F.g:[gCondProb,gCondCount,gIndep,gTwoWay,gEmpRange,gEmpPct,gMedian,gMode,gReg,gResid,gCorr,gDraw,gIneq,gBayes],n=cfg.n||15,out=[];let k=0;while(out.length<n&&k++<n*60){const q=pick(src)();if(!cfg.offT.includes(q.t))out.push(q)}return out.length?out:shuf(src.map(f=>f())).slice(0,n)}
 function setCourse(code){
   if(!COURSES[code])return;if(window.closeNav)closeNav();try{localStorage.setItem('studyCourse',code)}catch(e){}
   if(code!==course){course=code;focus=code==='C955'?(()=>{try{return localStorage.getItem('c955focus')||'mixed'}catch(e){return 'mixed'}})():'mixed';fresh()}
@@ -845,10 +989,29 @@ function drawSessions(gen){
     h+=`<section class="done"><div class="dhead"><span class="dymo${term==='Term 5'?' dymo-blue':''}">${term}</span></div>`+list.map(([k,c])=>{
       const mine=runs.filter(e=>(e.course||'C955')===k).sort((a,b)=>b.start-a.start),last=mine[0];
       const info=mine.length?`${mine.length} session${mine.length>1?'s':''}, last ${esc(last.correct)}/${esc(last.total)} (${esc(last.pct)}%)`:'no sessions yet';
-      const cnt=c.bank?`${c.bank.length}-question bank`:'endless generated questions';
-      return `<div class="ses-row"><span class="dcode">${k}</span><span class="ses-name">${c.name}<small>${cnt}, ${info}</small></span><button type="button" class="dymo dymo-btn ses-go" data-course="${k}">${k===course?'continue':'start'}</button></div>`}).join('')+`</section>`});
+      const cf=cfgOf(k),cnt=c.bank?`${getBank(k).length}-question bank, ${cf.n||'all'} per set`:`endless generated questions, ${cf.n} per set`;
+      return `<div class="ses-row"><span class="dcode">${k}</span><span class="ses-name">${c.name}<small>${cnt}${cf.instant?', instant check':''}, ${info}</small></span><span class="ses-btns"><button type="button" class="sn-btn ses-ed" data-ed="${k}">edit</button><button type="button" class="dymo dymo-btn ses-go" data-course="${k}">${k===course?'continue':'start'}</button></span></div>`}).join('')+`</section>`});
   el.innerHTML=h;
 }
+let EDC=null,EDQ=null;
+function edTopics(code){return COURSES[code].bank?[...new Set(getBank(code).map(q=>q.t))]:TOPICS.slice()}
+function edForm(q,topics){const v=q||{t:topics[0]||'Custom',s:'',c:'',w:[],e:''},w=[0,1,2].map(i=>(v.w||[])[i]||'');
+  return `<div class="qform"><datalist id="edTopicList">${topics.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><label>Topic<input id="efT" list="edTopicList" value="${esc(v.t)}"></label><label>Question<textarea id="efS" rows="3">${esc(v.s)}</textarea></label><label>Correct answer<input id="efC" value="${esc(v.c)}"></label><label>Wrong answers <small>(1 to 3; one wrong answer makes a true/false style question)</small><input id="efW0" value="${esc(w[0])}"><input id="efW1" value="${esc(w[1])}"><input id="efW2" value="${esc(w[2])}"></label><label>Explanation<textarea id="efE" rows="2">${esc(v.e)}</textarea></label><p class="ef-tip">Wrap code in backticks to show it as code.</p><p class="ef-err" id="efErr" hidden></p><div class="ef-acts"><button type="button" class="dymo dymo-btn" id="efSave">save</button><button type="button" class="sn-btn" id="efCancel">cancel</button>${q&&q.custom?'<button type="button" class="sn-btn" id="efDel">delete</button>':''}${q&&q.edited?'<button type="button" class="sn-btn" id="efRevert">undo my edits</button>':''}</div></div>`}
+function edDraw(){
+  const box=document.getElementById('deBody'),st=box.scrollTop,code=EDC,C=COURSES[code],cfg=cfgOf(code),bank=C.bank?getBank(code):null,topics=edTopics(code),counts=C.bank?[5,10,15,20,0]:[5,10,15,20,30],tOn=topics.filter(t=>!cfg.offT.includes(t)).length;
+  let h=`<h2 id="deH"><span class="dymo">Edit session</span></h2><p class="row-h">${esc(C.gen||code==='C955'?C.name:code+' '+C.name)}</p>`;
+  h+=`<div class="row"><p class="row-h">Questions per set</p><div class="seg">${counts.map(v=>`<button type="button" data-n="${v}" aria-pressed="${cfg.n===v}">${v||'all'}</button>`).join('')}</div></div>`;
+  h+=`<div class="row"><p class="row-h">Checking</p><label class="sw"><input type="checkbox" id="edInstant" ${cfg.instant?'checked':''}><span class="sw-track"></span><span>${cfg.instant?'instant: checks as soon as I pick':'with the CHECK button'}</span></label></div>`;
+  h+=`<div class="row"><p class="row-h">Topics <output>${tOn}/${topics.length} on</output></p><div class="chips">${topics.map(t=>`<label class="chip"><input type="checkbox" data-topic="${esc(t)}" ${cfg.offT.includes(t)?'':'checked'}><span class="hl" style="--c:${topicColor(t)}">${esc(t)}</span></label>`).join('')}</div></div>`;
+  if(bank){const inc=bank.filter(q=>!cfg.offQ.includes(q.id)).length;
+    h+=`<div class="row"><p class="row-h">Questions <output>${inc}/${bank.length} on</output></p><div class="qlist">`+bank.map(q=>EDQ===q.id?edForm(q,topics):`<div class="qrow${cfg.offQ.includes(q.id)?' off':''}"><input type="checkbox" data-q="${esc(q.id)}" ${cfg.offQ.includes(q.id)?'':'checked'} aria-label="Include this question"><span class="qtxt"><small>${esc(q.t)}${q.custom?', mine':q.edited?', edited':''}</small>${codeify(esc(q.s))}</span><button type="button" class="sn-btn qe" data-edit="${esc(q.id)}">edit</button></div>`).join('')+(EDQ==='new'?edForm(null,topics):'')+`</div><p><button type="button" class="sn-btn" id="edAdd">+ add a question</button></p></div>`}
+  else h+=`<p class="ed-note">C955 questions are generated fresh every set, so you shape them with topics and count instead of editing them one by one.</p>`;
+  h+=`<div class="acts"><button type="button" class="sn-btn" id="edReset">reset</button><span><button type="button" class="sn-btn" id="edClose">close</button> <button type="button" class="dymo dymo-btn" id="edApply">start new set</button></span></div>`;
+  box.innerHTML=h;box.scrollTop=st;
+  if(EDQ){const f=document.getElementById('efS');if(f){f.focus();f.scrollIntoView({block:'center'})}}
+}
+function openEd(code){if(!COURSES[code])return;EDC=code;EDQ=null;const m=document.getElementById('deckEd');m.hidden=false;document.getElementById('deBody').scrollTop=0;edDraw();if(window.closeNav)closeNav();const f=m.querySelector('.seg button');if(f)f.focus()}
+function closeEd(apply){const code=EDC;document.getElementById('deckEd').hidden=true;EDC=null;EDQ=null;if(apply&&code){if(code===course)fresh();else setCourse(code)}else{const v=document.body.dataset.view;if(v==='sessions')drawSessions();if(v==='general')drawSessions(true)}}
 let Q,state,run={start:null,end:null},lastChecked=-1,justFinished=false,focus=(()=>{try{return localStorage.getItem('c955focus')||'mixed'}catch(e){return 'mixed'}})(),course=(()=>{try{return localStorage.getItem('studyCourse')||'C955'}catch(e){return 'C955'}})();
 if(!COURSES[course])course='C955';
 const MARK_OK='<svg class="pen-mark" viewBox="0 0 48 48" aria-hidden="true"><path class="ink good" style="--t:.1s" pathLength="1" d="M7 9 C18 7,32 6,42 6 C43 18,43 30,42 42 C30 43,18 43,7 42 C6 30,6 19,8 8"/><path class="ink good" style="--t:.45s" pathLength="1" d="M13 25 C16 28,19 32,21 35 C26 26,31 18,38 10"/></svg>';
@@ -1030,7 +1193,7 @@ function render(){
     if(st.checked)h+=(st.pick===q.a?MARK_OK:MARK_NO)+`<div class="exp"><strong class="${st.pick===q.a?'ok':'no'}">${st.pick===q.a?'Correct.':'Wrong. Answer: '+QH(q,q.o[q.a])}</strong>${QH(q,q.e)}</div>`;
     else h+=`<button class="check" type="button" ${st.pick===null?'disabled':''}>check</button>`;
     c.innerHTML=h;
-    c.querySelectorAll('input').forEach(inp=>inp.addEventListener('change',()=>{if(!run.start){run.start=Date.now();tick()}st.pick=+inp.value;c.querySelector('.check').disabled=false;save()}));
+    c.querySelectorAll('input').forEach(inp=>inp.addEventListener('change',()=>{if(!run.start){run.start=Date.now();tick()}st.pick=+inp.value;c.querySelector('.check').disabled=false;save();if(cfgOf(course).instant){st.checked=true;lastChecked=i;render();save()}}));
     const b=c.querySelector('.check');if(b)b.addEventListener('click',()=>{st.checked=true;lastChecked=i;render();save()});
     quiz.appendChild(c);
   });
@@ -1056,6 +1219,36 @@ function fresh(){Q=makeSet();state=Q.map(()=>({pick:null,checked:false}));run={s
 try{const s=JSON.parse(localStorage.getItem('c955v2')||'null');if(s&&Array.isArray(s.Q)&&s.Q.length&&s.state.length===s.Q.length){Q=s.Q;state=s.state;if(s.run)run=s.run;if(s.focus&&FOCUS[s.focus])focus=s.focus;if(s.course&&COURSES[s.course])course=s.course}}catch(e){}
 if(!Q)fresh();else{enter();render()}
 document.getElementById('new').addEventListener('click',fresh);
+document.getElementById('editSes').addEventListener('click',()=>openEd(course));
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ed]');if(b){ev.preventDefault();openEd(b.dataset.ed)}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&EDC)closeEd(false)});
+document.getElementById('deckEd').addEventListener('click',ev=>{
+  const t=ev.target,code=EDC;if(!code)return;const cfg=cfgOf(code);
+  if(t===ev.currentTarget){closeEd(false);return}
+  const nb=t.closest('[data-n]');if(nb){cfg.n=+nb.dataset.n;setCfg(code,cfg);edDraw();return}
+  const eb=t.closest('[data-edit]');if(eb){EDQ=eb.dataset.edit;edDraw();return}
+  if(t.closest('#edAdd')){EDQ='new';edDraw();return}
+  if(t.closest('#efCancel')){EDQ=null;edDraw();return}
+  if(t.closest('#efDel')){cfg.added=cfg.added.filter(q=>String(q.id)!==EDQ);cfg.offQ=cfg.offQ.filter(x=>x!==EDQ);setCfg(code,cfg);EDQ=null;edDraw();return}
+  if(t.closest('#efRevert')){delete cfg.edits[EDQ];setCfg(code,cfg);EDQ=null;edDraw();return}
+  if(t.closest('#efSave')){
+    const g=id=>document.getElementById(id).value.trim(),q={t:g('efT')||'Custom',s:g('efS'),c:g('efC'),w:[g('efW0'),g('efW1'),g('efW2')].filter(Boolean),e:g('efE')};
+    const err=!q.s?'Write the question first.':!q.c?'Add the correct answer.':!q.w.length?'Add at least one wrong answer.':new Set([q.c,...q.w]).size!==q.w.length+1?'Every answer has to be different.':'';
+    const el=document.getElementById('efErr');if(err){el.textContent=err;el.hidden=false;return}
+    if(EDQ==='new')cfg.added=cfg.added.concat([{id:'c'+Date.now().toString(36),...q}]);
+    else if(cfg.added.some(x=>String(x.id)===EDQ))cfg.added=cfg.added.map(x=>String(x.id)===EDQ?{id:x.id,...q}:x);
+    else cfg.edits={...cfg.edits,[EDQ]:q};
+    setCfg(code,cfg);EDQ=null;edDraw();return}
+  if(t.closest('#edReset')){delete DECKCFG[code];saveCfg();EDQ=null;edDraw();return}
+  if(t.closest('#edClose')){closeEd(false);return}
+  if(t.closest('#edApply')){closeEd(true);return}
+});
+document.getElementById('deckEd').addEventListener('change',ev=>{
+  const t=ev.target,code=EDC;if(!code)return;const cfg=cfgOf(code);
+  if(t.id==='edInstant'){cfg.instant=t.checked;setCfg(code,cfg);edDraw();return}
+  if(t.dataset.topic!=null){const tp=t.dataset.topic,off=cfg.offT.filter(x=>x!==tp);if(!t.checked)off.push(tp);if(off.length>=edTopics(code).length){t.checked=true;return}cfg.offT=off;setCfg(code,cfg);edDraw();return}
+  if(t.dataset.q!=null){const id=t.dataset.q,off=cfg.offQ.filter(x=>x!==id);if(!t.checked)off.push(id);cfg.offQ=off;setCfg(code,cfg);edDraw()}
+});
 document.addEventListener('click',ev=>{const a=ev.target.closest('[data-course]');if(!a)return;ev.preventDefault();setCourse(a.dataset.course)});
 {const fs=document.getElementById('focusSel');Object.entries(FOCUS).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v.label;fs.appendChild(o)});fs.value=focus;fs.addEventListener('change',()=>{focus=fs.value;try{localStorage.setItem('c955focus',focus)}catch(e){}fresh()})}
 tick();setInterval(tick,1000);drawHist();
@@ -1070,7 +1263,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawHist);
   const note=document.getElementById('histNote');
   try{DB=(typeof claude!=='undefined'&&claude.use)?await claude.use('db'):null}catch(e){DB=null}
   if(!DB){note.textContent='Saved in this browser only (sign in to sync to your account).';return}
-  pushCurrent();note.textContent='Loading saved history…';
+  pushCurrent();DB.doc('custom/decks').get().then(s=>{if(s.exists){const d=s.data();if(d&&d.cfg&&typeof d.cfg==='object'&&(+d.updated||0)>(+DECKCFG._u||0)){DECKCFG=d.cfg;try{localStorage.setItem('deckCfg',JSON.stringify(DECKCFG))}catch(e){}}}else if(Object.keys(DECKCFG).length)saveCfg()}).catch(()=>{});note.textContent='Loading saved history…';
   const to=setTimeout(()=>{note.textContent='Account history can\'t be reached yet; showing this browser\'s copy.'},10000);
   DB.collection('results').orderBy('start','desc').limit(500).onSnapshot(s=>{
     if(!s.metadata.fromCache){clearTimeout(to);note.textContent='Synced to your account.'}
