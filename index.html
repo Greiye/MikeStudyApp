@@ -337,6 +337,7 @@ body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view
 .ef-err{color:#c62828;font-family:var(--hand);font-size:17px;margin:0}
 .ef-acts{display:flex;gap:8px;flex-wrap:wrap}
 .ses-btns{display:inline-flex;gap:6px;align-items:center}
+.ses-res{display:block;font-family:var(--hand);font-size:16px;line-height:26px;color:#2a4d8f}
 /* Hollow answer bullets */
 .q .opts input[type=radio]{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:15px;height:15px;margin:0;border:1.7px solid #2e2a24;border-radius:50%;background:transparent;display:inline-grid;place-content:center;cursor:pointer}
 .q .opts input[type=radio]::before{content:"";width:7px;height:7px;border-radius:50%;background:#2e2a24;transform:scale(0);transition:transform .12s}
@@ -967,6 +968,154 @@ COURSES.SPA={name:'Spanish basics',term:'Languages',gen:1,bank:[
   ["Time","How do you say 'It's 3 o'clock'?","Son las tres.",["Es las tres.","Está las tres.","Hay las tres."],"Only 1 o'clock uses es: Es la una."],
   ["Vocabulary","What does 'trabajo' mean?","Work / job",["Travel","Truck","Bread"],"Trabajo en un almacén = I work in a warehouse."],
   ["Past tense","What does 'Ayer comí tacos' mean?","Yesterday I ate tacos.",["Tomorrow I'll eat tacos.","I eat tacos every day.","I want tacos today."],"The preterite 'yo' ending for -er and -ir verbs is -í."]]};
+COURSES.D335.bank.push(...[
+  ["Output","What prints?\n`print('Hi', 'Mike', sep='-')`","Hi-Mike",["Hi Mike","Hi-Mike-","HiMike"],"`sep` replaces the default space between arguments."],
+  ["Output","What prints?\n`print('a', end='')`\n`print('b')`","ab",["a b","a and b on separate lines","b"],"`end=''` stops the first print from adding a newline."],
+  ["Output","What prints?\n`x = 5`\n`print(f'{x:03d}')`","005",["5","500","  5"],"`03d` pads the integer with zeros to a width of 3."],
+  ["Output","What prints?\n`print(f'{7/3:.1f}')`","2.3",["2.33","2","2.4"],"`.1f` rounds to 1 decimal place."],
+  ["Output","What prints?\n`print(10 / 4, 10 // 4)`","2.5 2",["2.5 2.5","2 2","2.0 2"],"`/` gives a float; `//` floors to an int."],
+  ["Output","What prints?\n`print(-7 // 2)`","-4",["-3","-3.5","3"],"Floor division rounds toward negative infinity."],
+  ["Lists","Given `nums = [4, 8, 15, 16, 23, 42]`, what is `nums[-2]`?","23",["16","42","8"],"Negative indexes count from the end; -1 is the last item."],
+  ["Lists","Which slice gives the first three items of `nums`?","`nums[:3]`",["`nums[0:2]`","`nums[3:]`","`nums[1:3]`"],"`[:3]` takes indexes 0, 1 and 2."],
+  ["Lists","Which slice gives the last two items of `nums`?","`nums[-2:]`",["`nums[:-2]`","`nums[-1:-2]`","`nums[2:]`"],"Start two from the end and run to the end."],
+  ["Lists","What does `[1, 2, 3].pop()` return?","3",["1","[1, 2]","None"],"pop() removes and returns the last item; pop(0) removes the first."],
+  ["Lists","Which adds every item of list b to the end of list a?","`a.extend(b)`",["`a.append(b)`","`a.insert(b)`","`a.add(b)`"],"append(b) would add the whole list as a single item."],
+  ["Dictionaries","Given `ages = {'Ann': 30, 'Bo': 25}`, how do you loop over keys and values together?","`for name, age in ages.items():`",["`for name, age in ages:`","`for name, age in ages.keys():`","`for name, age in ages.values():`"],"items() yields (key, value) pairs."],
+  ["Dictionaries","What does `len({'a': 1, 'b': 2, 'a': 3})` return?","2",["3","1","An error"],"A repeated key overwrites the earlier one: {'a': 3, 'b': 2}."],
+  ["Dictionaries","Which removes key 'Bo' from `ages` and returns its value?","`ages.pop('Bo')`",["`ages.remove('Bo')`","`ages.get('Bo', None)`","`ages.delete('Bo')`"],"`del ages['Bo']` also removes it but returns nothing."],
+  ["Input","The user types `3 4`. Which reads both as integers?","`a, b = map(int, input().split())`",["`a, b = int(input())`","`a, b = input().int()`","`a, b = int(input().split())`"],"split() makes a list of strings; map(int, ...) converts each one."],
+  ["Input","Which reads a number with a decimal point from the user?","`float(input())`",["`int(input())`","`input(float)`","`decimal(input())`"],"int('3.5') would raise ValueError."],
+  ["Strings","What does `'  hi  '.strip()` return?","'hi'",["'  hi'","'hi  '","' hi '"],"strip() removes whitespace from both ends."],
+  ["Strings","What does `'banana'.count('a')` return?","3",["2","1","6"],"It counts non-overlapping matches."],
+  ["Strings","What does `'-'.join(['a', 'b', 'c'])` return?","'a-b-c'",["'abc'","'-a-b-c-'","['a-b-c']"],"The string you call join on goes between the items."],
+  ["Strings","What does `'Python'[::-1]` return?","'nohtyP'",["'Python'","'P'","'n'"],"A step of -1 reverses the sequence."],
+  ["Strings","What does `'Hello'.upper()` return?","'HELLO'",["'hello'","'Hello'","None"],"String methods return a new string; strings can't change in place."],
+  ["Loops","What prints?\n`for i in range(3):`\n`    print(i, end=' ')`","0 1 2 ",["1 2 3 ","0 1 2 3 ","0, 1, 2"],"range(3) is 0, 1, 2, and end=' ' keeps them on one line."],
+  ["Loops","How many times does this loop run?\n`n = 10`\n`while n > 0:`\n`    n -= 3`","4",["3","10","Forever"],"n goes 10, 7, 4, 1, then -2 and stops."],
+  ["Loops","Which loop gives both the index and the value?","`for i, v in enumerate(items):`",["`for i, v in items:`","`for i, v in range(items):`","`for i, v in zip(items):`"],"enumerate pairs each item with its index."],
+  ["Functions","What prints?\n`def f(x=2): return x * 3`\n`print(f())`","6",["2","3","None"],"With no argument, x uses its default of 2."],
+  ["Functions","What happens here?\n`def add(a, b): print(a + b)`\n`result = add(2, 3)`","5 prints and result is None",["result is 5 and nothing prints","An error","5 prints and result is 5"],"print shows a value; only return hands one back."],
+  ["Branching","What prints when `score = 85`?\n`if score >= 90: print('A')`\n`elif score >= 80: print('B')`\n`else: print('C')`","B",["A","C","B and C"],"Only the first true branch runs."],
+  ["Boolean logic","What is `not (True and False) or False`?","True",["False","None","An error"],"True and False is False; not False is True; True or False is True."],
+  ["Files","Which opens data.txt for reading and closes it automatically?","`with open('data.txt') as f:`",["`f = open('data.txt', 'w')`","`open('data.txt').close()`","`with read('data.txt') as f:`"],"The with block closes the file even if an error happens."],
+  ["Files","Which module reads comma-separated files row by row?","csv",["json","os","math"],"`csv.reader(f)` yields each row as a list of strings."],
+  ["Exceptions","What prints?\n`try: int('abc')`\n`except ValueError: print('bad')`","bad",["abc","0","Nothing; it crashes"],"int('abc') raises ValueError, which the except block catches."],
+  ["Data types","What is `type(3 > 2)`?","bool",["int","str","NoneType"],"Comparisons return True or False."],
+  ["Exact output","The lab expects `Total: 12` and t = 12. Which prints it exactly?","`print(f'Total: {t}')`",["`print('Total:', t, '.')`","`print('Total:' + t)`","`print('total: ' + str(t))`"],"Match capitalization, spaces and punctuation exactly. `'Total:' + t` fails because t is an int."],
+  ["Modules","Which gives a random whole number from 1 to 6, including 6?","`random.randint(1, 6)`",["`random.randrange(1, 6)`","`random.random(1, 6)`","`random.choice(6)`"],"randint includes both ends; randrange stops before the end."]]);
+COURSES.D427.bank.push(...[
+  ["Aggregates","Which returns the average Price from table Product?","`SELECT AVG(Price) FROM Product;`",["`SELECT MEAN(Price) FROM Product;`","`SELECT AVERAGE(Price) FROM Product;`","`SELECT Price AVG FROM Product;`"],"MySQL aggregates: COUNT, SUM, AVG, MIN, MAX."],
+  ["Aggregates","What does `COUNT(Phone)` count?","Rows where Phone is not NULL",["Every row","Distinct phone numbers","Rows where Phone is NULL"],"COUNT(*) counts every row; COUNT(column) skips NULLs."],
+  ["Aggregates","Which counts the distinct genres?","`SELECT COUNT(DISTINCT Genre) FROM Movie;`",["`SELECT DISTINCT COUNT(Genre) FROM Movie;`","`SELECT COUNT(Genre DISTINCT) FROM Movie;`","`SELECT UNIQUE(Genre) FROM Movie;`"],"DISTINCT goes inside the COUNT parentheses."],
+  ["Aliases","Which names the output column Total?","`SELECT SUM(Amount) AS Total FROM Payment;`",["`SELECT SUM(Amount) = Total FROM Payment;`","`SELECT Total(SUM(Amount)) FROM Payment;`","`SELECT SUM(Amount) RENAME Total FROM Payment;`"],"AS creates a column alias."],
+  ["Joins","Which correctly joins Movie and Rating on RatingCode?","`SELECT * FROM Movie INNER JOIN Rating ON Movie.RatingCode = Rating.Code;`",["`SELECT * FROM Movie JOIN Rating WHERE RatingCode;`","`SELECT * FROM Movie, Rating ON Code;`","`SELECT * JOIN Movie, Rating;`"],"JOIN ... ON table.column = table.column."],
+  ["Joins","Which join keeps every row from the right table?","RIGHT JOIN",["LEFT JOIN","INNER JOIN","CROSS JOIN"],"Unmatched left-side columns come back as NULL."],
+  ["Joins","A CROSS JOIN of a 3-row table and a 4-row table returns how many rows?","12",["7","4","3"],"Every row pairs with every row."],
+  ["Joins","What is a self-join used for?","Comparing rows in the same table, like employees and their managers",["Joining a table to a view","Removing duplicates","Copying a table"],"Give the table two aliases: `FROM Employee E JOIN Employee M ON E.ManagerID = M.ID`."],
+  ["Subqueries","What does this return?\n`SELECT Title FROM Movie WHERE Year = (SELECT MAX(Year) FROM Movie);`","The titles of the newest movies",["Only the newest year","Every title","An error"],"The subquery finds the max year; the outer query matches it."],
+  ["Filtering","Which finds titles that start with 'The'?","`WHERE Title LIKE 'The%'`",["`WHERE Title = 'The%'`","`WHERE Title LIKE '%The'`","`WHERE Title IN 'The'`"],"% matches any characters; _ matches exactly one."],
+  ["Filtering","Which finds years from 2000 to 2010, including both?","`WHERE Year BETWEEN 2000 AND 2010`",["`WHERE Year IN (2000, 2010)`","`WHERE Year > 2000 AND Year < 2010`","`WHERE Year FROM 2000 TO 2010`"],"BETWEEN includes both ends."],
+  ["Filtering","Which matches a Genre of 'Comedy' or 'Drama'?","`WHERE Genre IN ('Comedy', 'Drama')`",["`WHERE Genre = 'Comedy', 'Drama'`","`WHERE Genre LIKE ('Comedy', 'Drama')`","`WHERE Genre BETWEEN 'Comedy' AND 'Drama'`"],"IN checks against a list of values."],
+  ["LIMIT","Which returns only the 5 most expensive products?","`SELECT * FROM Product ORDER BY Price DESC LIMIT 5;`",["`SELECT TOP 5 * FROM Product;`","`SELECT * FROM Product LIMIT 5 ORDER BY Price;`","`SELECT 5 * FROM Product ORDER BY Price DESC;`"],"In MySQL, LIMIT comes last. TOP is SQL Server syntax."],
+  ["CREATE TABLE","Which creates a table with an auto-incrementing primary key?","`CREATE TABLE Student (ID INT AUTO_INCREMENT PRIMARY KEY, Name VARCHAR(50));`",["`CREATE TABLE Student (ID INT INCREMENT KEY, Name VARCHAR);`","`NEW TABLE Student (ID PRIMARY, Name TEXT);`","`CREATE Student TABLE (ID INT AUTO, Name VARCHAR(50));`"],"VARCHAR needs a length in MySQL."],
+  ["Constraints","Which stops a negative Price from being stored?","`CHECK (Price >= 0)`",["`UNIQUE (Price)`","`DEFAULT 0`","`NOT NULL`"],"CHECK enforces a condition on every row."],
+  ["Constraints","What does `DEFAULT 'Active'` on a Status column do?","Fills in 'Active' when an INSERT leaves Status out",["Forces every Status to 'Active'","Blocks other values","Creates an index"],"Defaults apply only when no value is given."],
+  ["Foreign keys","With `ON DELETE CASCADE`, deleting a customer also:","Deletes that customer's orders",["Sets the orders' CustomerID to 0","Blocks the delete","Drops the Orders table"],"SET NULL and RESTRICT are the other common options."],
+  ["INSERT","Which inserts a row with values for Title and Year only?","`INSERT INTO Movie (Title, Year) VALUES ('Up', 2009);`",["`INSERT Movie VALUES Title='Up', Year=2009;`","`INSERT INTO Movie VALUES ('Up');`","`ADD INTO Movie (Title, Year) ('Up', 2009);`"],"Columns you leave out get NULL or their default."],
+  ["ALTER","Which removes column Rating from Movie?","`ALTER TABLE Movie DROP COLUMN Rating;`",["`DELETE Rating FROM Movie;`","`ALTER TABLE Movie REMOVE Rating;`","`DROP Rating FROM Movie;`"],"DROP COLUMN changes structure; DELETE removes rows."],
+  ["ALTER","Which renames column Title to Name in MySQL 8?","`ALTER TABLE Movie RENAME COLUMN Title TO Name;`",["`UPDATE Movie SET Title = Name;`","`ALTER Movie Title AS Name;`","`RENAME Movie.Title Name;`"],"Older MySQL uses `CHANGE Title Name VARCHAR(100)`."],
+  ["ALTER","Which changes Title to VARCHAR(200)?","`ALTER TABLE Movie MODIFY Title VARCHAR(200);`",["`UPDATE Movie Title VARCHAR(200);`","`ALTER TABLE Movie SET Title VARCHAR(200);`","`CHANGE TABLE Movie Title VARCHAR(200);`"],"MODIFY changes the definition and keeps the name."],
+  ["Views","Which creates a view of movies after 2000?","`CREATE VIEW NewMovies AS SELECT * FROM Movie WHERE Year > 2000;`",["`CREATE TABLE VIEW NewMovies AS SELECT * FROM Movie;`","`MAKE VIEW NewMovies FROM Movie WHERE Year > 2000;`","`CREATE VIEW NewMovies (SELECT * FROM Movie WHERE Year > 2000);`"],"CREATE VIEW name AS SELECT ..."],
+  ["Indexes","Which creates an index on Movie.Title?","`CREATE INDEX idx_title ON Movie (Title);`",["`CREATE INDEX Movie.Title;`","`ALTER INDEX idx_title Movie(Title);`","`INDEX Movie ON Title;`"],"Indexes speed up lookups on that column."],
+  ["Functions","Which joins first and last name with a space?","`CONCAT(FirstName, ' ', LastName)`",["`FirstName + ' ' + LastName`","`JOIN(FirstName, LastName)`","`FirstName & LastName`"],"MySQL uses CONCAT; + does math."],
+  ["Functions","Which returns the year from a DATE column OrderDate?","`YEAR(OrderDate)`",["`DATEPART(OrderDate)`","`OrderDate.year`","`GETYEAR(OrderDate)`"],"MONTH() and DAY() work the same way."],
+  ["Functions","What does `ROUND(3.456, 1)` return?","3.5",["3.4","3.46","3"],"Rounds to 1 decimal place."],
+  ["GROUP BY","Which lists genres that have more than 10 movies?","`SELECT Genre FROM Movie GROUP BY Genre HAVING COUNT(*) > 10;`",["`SELECT Genre FROM Movie WHERE COUNT(*) > 10 GROUP BY Genre;`","`SELECT Genre FROM Movie GROUP BY Genre WHERE COUNT(*) > 10;`","`SELECT Genre FROM Movie HAVING Genre > 10;`"],"A filter on an aggregate needs HAVING."],
+  ["Clause order","What is the correct clause order?","SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT",["SELECT, WHERE, FROM, ORDER BY, GROUP BY","FROM, SELECT, HAVING, WHERE","SELECT, FROM, HAVING, WHERE, GROUP BY"],"Most syntax errors come from mixing up this order."],
+  ["UNION","What does UNION do?","Stacks the results of two SELECTs and removes duplicates",["Joins tables side by side","Updates two tables at once","Counts rows in two tables"],"UNION ALL keeps duplicates."],
+  ["Data types","What is the best type for a yes/no column in MySQL?","BOOLEAN (stored as TINYINT(1))",["VARCHAR(3)","DATE","FLOAT"],"MySQL stores BOOLEAN as 0 or 1."],
+  ["Data types","Which type holds both a date and a time of day?","DATETIME",["DATE","YEAR","TIME"],"DATE is YYYY-MM-DD; DATETIME adds HH:MM:SS."],
+  ["NULL","What does `WHERE Rating <> 'R'` do with rows where Rating is NULL?","Leaves them out",["Includes them","Treats NULL as 'R'","Raises an error"],"Comparisons with NULL are unknown. Add `OR Rating IS NULL` to include them."],
+  ["DELETE","Which deletes only movies from before 1950?","`DELETE FROM Movie WHERE Year < 1950;`",["`DELETE * FROM Movie < 1950;`","`DROP FROM Movie WHERE Year < 1950;`","`REMOVE Movie WHERE Year < 1950;`"],"Always double-check the WHERE before running a DELETE."],
+  ["Keys","A primary key made of two columns together is called:","A composite key",["A foreign key","A surrogate key","A candidate view"],"Example: PRIMARY KEY (StudentID, CourseID) in an enrollment table."]]);
+COURSES.C949.bank.push(...[
+  ["Algorithms","Which is NOT a required property of an algorithm?","It must use recursion",["It finishes in a finite number of steps","Each step is clearly defined","It produces an output"],"Algorithms need finiteness, definiteness, input/output and effectiveness."],
+  ["Big-O","What is the runtime of a loop over n items that contains a loop of exactly 10 passes?","O(n)",["O(n²)","O(10n²)","O(log n)"],"The inner loop is a constant, so it drops out."],
+  ["Big-O","Which growth rate grows fastest?","O(2ⁿ)",["O(n²)","O(n log n)","O(n)"],"Exponential growth beats any polynomial."],
+  ["Big-O","A loop that doubles i each pass until it reaches n runs about:","log n times",["n times","n² times","once"],"Doubling reaches n in about log₂ n steps."],
+  ["Big-O","Simplify O(3n² + 5n + 20).","O(n²)",["O(3n²)","O(n)","O(25)"],"Keep only the fastest-growing term and drop constants."],
+  ["Big-O","What does Big-O describe?","An upper bound on how runtime grows with input size",["The exact runtime in seconds","Memory use in bytes","Only the best case"],"Big-Ω is a lower bound; Big-Θ is a tight bound."],
+  ["Sorting","Which sort repeatedly swaps adjacent items that are out of order?","Bubble sort",["Selection sort","Merge sort","Shell sort"],"Each pass bubbles the largest remaining item to the end."],
+  ["Sorting","Which sort finds the smallest remaining item and swaps it into place each pass?","Selection sort",["Insertion sort","Bubble sort","Quicksort"],"Always O(n²) comparisons, but few swaps."],
+  ["Sorting","Which sort is fastest on an almost-sorted list?","Insertion sort",["Selection sort","Merge sort","Heap sort"],"Nearly sorted input makes insertion sort close to O(n)."],
+  ["Sorting","Which divide-and-conquer sort needs O(n) extra memory?","Merge sort",["Quicksort","Bubble sort","Selection sort"],"Merging needs a temporary array."],
+  ["Sorting","Which sort is not comparison-based and sorts integers digit by digit?","Radix sort",["Merge sort","Heap sort","Quicksort"],"It buckets by each digit, from least significant to most."],
+  ["Sorting","What makes a sort stable?","Equal items keep their original relative order",["It never uses extra memory","It always runs in O(n log n)","It only sorts numbers"],"Merge and insertion sort are stable; quicksort and selection sort usually aren't."],
+  ["Search","Binary search requires the data to be:","Sorted",["In a linked list","All unique","In a hash table"],"It compares to the middle item and discards half."],
+  ["Search","At most, about how many comparisons does binary search need for 1,000 sorted items?","About 10",["About 500","1,000","About 100"],"2¹⁰ = 1,024, so about 10 halvings."],
+  ["ADTs","What does an abstract data type (ADT) define?","Which operations a type supports, not how they're built",["The exact memory layout","A specific programming language","Only numeric types"],"A List ADT can be built with an array or a linked list."],
+  ["Arrays","Inserting at the front of an array of n items takes:","O(n), because every item shifts",["O(1)","O(log n)","O(n²)"],"A linked list inserts at the head in O(1)."],
+  ["Linked lists","In a doubly linked list, each node stores:","Data plus pointers to the next and previous nodes",["Only the data","Data plus a pointer to the head","Two copies of the data"],"Doubly linked lists can be walked in both directions."],
+  ["Stacks","Which real-world feature fits a stack?","Undo in a text editor",["A printer queue","A checkout line","Round-robin scheduling"],"The last action in is the first undone."],
+  ["Stacks","Checking that parentheses are balanced uses a:","Stack",["Queue","Hash table","Heap"],"Push on '(' and pop on ')'."],
+  ["Queues","What does a deque allow?","Adding and removing at both ends",["Access by priority only","Removal from the front only","Random access by index only"],"It's a double-ended queue."],
+  ["Priority queues","A priority queue is most often built with a:","Heap",["Stack","Linked list in insertion order","Array of strings"],"Heaps give O(log n) insert and remove."],
+  ["Heaps","In a 0-indexed array heap, where are the children of the node at index i?","2i + 1 and 2i + 2",["i + 1 and i + 2","i/2 and i/2 + 1","2i and 3i"],"The parent is at (i − 1) // 2."],
+  ["Trees","About how tall is a balanced BST with n nodes?","log n",["n","n²","n/2"],"Balance keeps search, insert and delete at O(log n)."],
+  ["Trees","Inserting already-sorted data into a plain BST creates:","A tall, list-like tree with O(n) search",["A perfectly balanced tree","A heap","A hash table"],"Self-balancing trees like AVL and red-black trees fix this."],
+  ["Trees","Which traversal visits the root first?","Pre-order",["In-order","Post-order","Reverse in-order"],"Pre-order: root, left, right. Post-order: left, right, root."],
+  ["Trees","A node with no children is called a:","Leaf",["Root","Parent","Edge"],"The root is the top node, with no parent."],
+  ["Hash tables","What should a good hash function do?","Spread keys evenly across buckets",["Put all keys in one bucket","Always return 0","Sort the keys"],"An even spread keeps collisions low."],
+  ["Hash tables","What is a hash table's load factor?","Number of items divided by number of buckets",["Buckets times items","Time per lookup","The size of each key"],"When it gets too high, the table resizes and rehashes."],
+  ["Hash tables","Keeping a list of colliding items in each bucket is called:","Chaining",["Linear probing","Quadratic probing","Rehashing"],"Probing searches other buckets instead."],
+  ["Graphs","A graph whose edges point one way is:","Directed",["Undirected","Weighted","Complete"],"A weighted graph has costs on its edges."],
+  ["Graphs","Which finds shortest paths in a weighted graph with no negative edges?","Dijkstra's algorithm",["Breadth-first search","Depth-first search","Bubble sort"],"BFS finds shortest paths only when every edge costs the same."],
+  ["Graphs","Storing a graph as a V × V grid of 0s and 1s is an:","Adjacency matrix",["Adjacency list","Edge stack","Hash map"],"Matrices suit dense graphs; lists save space on sparse ones."],
+  ["Recursion","What does this return for n = 4?\n`def f(n): return 1 if n <= 1 else n * f(n - 1)`","24",["10","4","16"],"It's factorial: 4 × 3 × 2 × 1."],
+  ["Algorithm types","Making the best local choice at each step is a:","Greedy algorithm",["Brute-force algorithm","Divide-and-conquer algorithm","Backtracking algorithm"],"Greedy is fast but doesn't always find the overall best answer."]]);
+COURSES.D286.bank.push(...[
+  ["Output","What prints?\n`System.out.print(\"A\");`\n`System.out.println(\"B\");`","AB",["A B","A and B on separate lines","B"],"print stays on the same line; println ends the line."],
+  ["Output","What prints?\n`System.out.printf(\"%.2f\", 3.14159);`","3.14",["3.1","3.14159","3.142"],"%.2f formats with 2 decimal places."],
+  ["Output","What prints?\n`System.out.println(\"Sum: \" + 2 + 3);`","Sum: 23",["Sum: 5","Sum: 2 3","An error"],"After a String, + joins left to right. Write (2 + 3) to add first."],
+  ["Output","What prints?\n`System.out.println(2 + 3 + \"x\");`","5x",["23x","x5","An error"],"The math happens first, then the String joins."],
+  ["Random","Which gives a random double from 10.0 (inclusive) to 20.0 (exclusive)?","`10.0 + rand.nextDouble() * 10.0`",["`rand.nextDouble(10, 20)`","`rand.nextDouble() * 20`","`rand.nextInt(10) + 10.0`"],"min + nextDouble() × (max − min). nextDouble() returns 0.0 up to just under 1.0."],
+  ["Random","Which gives a random int from 1 to 6, including 6?","`rand.nextInt(6) + 1`",["`rand.nextInt(6)`","`rand.nextInt(5) + 1`","`rand.nextInt(7)`"],"nextInt(6) gives 0 to 5; adding 1 shifts it to 1 to 6."],
+  ["Scanner","Which reads a whole line of text, including spaces?","`scnr.nextLine()`",["`scnr.next()`","`scnr.nextString()`","`scnr.read()`"],"next() stops at whitespace."],
+  ["Scanner","After `int n = scnr.nextInt();`, why might the next `nextLine()` return an empty string?","nextInt leaves the newline in the input",["nextInt closes the Scanner","nextLine only reads numbers","The int overflowed"],"Call one extra nextLine() to consume the leftover newline."],
+  ["Casting","What is `(int) 7.9`?","7",["8","7.9","An error"],"Casting to int truncates; it doesn't round."],
+  ["Casting","What is `5 / 2.0`?","2.5",["2","2.0","3"],"If either side is a double, the result is a double."],
+  ["Operators","What is `17 % 5`?","2",["3","3.4","5"],"% gives the remainder."],
+  ["Operators","After `int x = 5; x += 3; x *= 2;`, what is x?","16",["13","11","10"],"5 + 3 = 8, then 8 × 2 = 16."],
+  ["Operators","What prints?\n`int i = 5;`\n`System.out.println(i++);`","5",["6","4","An error"],"Post-increment returns the old value, then adds 1."],
+  ["Strings","What does `\"Java\".length()` return?","4",["3","5","An error"],"Strings use length(); arrays use length with no parentheses."],
+  ["Strings","What does `\"Hello\".charAt(1)` return?","'e'",["'H'","'l'","An error"],"Indexes start at 0, and charAt returns a char."],
+  ["Strings","What does `\"Hello\".substring(1, 3)` return?","el",["ell","He","llo"],"The start index is included; the end index is excluded."],
+  ["Strings","Which compares two strings while ignoring case?","`a.equalsIgnoreCase(b)`",["`a == b`","`a.equals(b.lower())`","`a.compareCase(b)`"],"equals is case-sensitive."],
+  ["Strings","Which converts the string 42 to an int?","`Integer.parseInt(\"42\")`",["`(int) \"42\"`","`Int.parse(\"42\")`","`\"42\".toInt()`"],"Double.parseDouble works the same way for decimals."],
+  ["Branching","What prints when x = 7?\n`if (x > 5) System.out.print(\"A\");`\n`else if (x > 3) System.out.print(\"B\");`","A",["B","AB","Nothing"],"Only the first true branch runs."],
+  ["Switch","What happens if a switch case has no `break`?","Execution falls through into the next case",["The program stops","It jumps to default","It won't compile"],"Add break after each case unless you want fall-through."],
+  ["Logic","Which is true when x is from 1 to 10, inclusive?","`x >= 1 && x <= 10`",["`1 <= x <= 10`","`x >= 1 || x <= 10`","`x => 1 && x =< 10`"],"Java can't chain comparisons."],
+  ["Loops","If i starts at 0, how many times does `while (i < 5) { i += 2; }` run?","3",["2","5","Forever"],"i goes 0, 2, 4, then 6 and stops."],
+  ["Loops","Which loop always runs its body at least once?","do-while",["while","for","for-each"],"The condition is checked after the body."],
+  ["Loops","Which loops over every element of `int[] nums`?","`for (int n : nums)`",["`for (n in nums)`","`foreach (int n in nums)`","`for (int n = nums)`"],"This is the enhanced for loop."],
+  ["Arrays","How do you get the size of `int[] nums`?","`nums.length`",["`nums.length()`","`nums.size()`","`len(nums)`"],"An ArrayList uses size() instead."],
+  ["Arrays","What prints?\n`int[] a = {3, 6, 9};`\n`System.out.println(a[a.length - 1]);`","9",["3","6","An error"],"length − 1 is the last valid index."],
+  ["ArrayList","Which adds 5 to `ArrayList<Integer> list`?","`list.add(5);`",["`list.push(5);`","`list.append(5);`","`list[list.size()] = 5;`"],"get(i), set(i, v) and remove(i) are the other everyday methods."],
+  ["ArrayList","Why write `ArrayList<Integer>` and not `ArrayList<int>`?","Generics need object types, so int is wrapped as Integer",["int is too small","ArrayList only stores Strings","It's only a style choice"],"Autoboxing converts between int and Integer for you."],
+  ["Methods","What does `void` mean in a method header?","The method returns nothing",["The method is empty","The method is private","The method returns 0"],"Non-void methods must return a value of their declared type."],
+  ["Methods","How does Java pass a primitive to a method?","By value: the method gets a copy",["By reference: changes affect the caller","As a pointer","By name"],"Object references are copied too, but the copy points to the same object."],
+  ["OOP","What does `this` refer to inside an instance method?","The current object",["The class itself","The parent class","The last object created"],"Common when a parameter shares a field's name: `this.name = name;`."],
+  ["OOP","Which method should a class override to control how it prints?","toString()",["print()","display()","equals()"],"println(obj) calls obj.toString()."],
+  ["Exceptions","What happens with `int x = 10 / 0;`?","An ArithmeticException is thrown",["x becomes 0","x becomes Infinity","It won't compile"],"Integer division by zero throws; double division gives Infinity."],
+  ["Constants","Which declares a constant in standard Java style?","`final int MAX_SIZE = 100;`",["`const int maxSize = 100;`","`static MAX_SIZE = 100;`","`int final MAX_SIZE = 100;`"],"Use final plus an UPPER_SNAKE_CASE name."]]);
+COURSES.D335.res='OA: about 15 coding questions in the same format as the PA and Practice Test 2. Output must match exactly. Drill the zyBooks labs.';
+COURSES.C949.res='OA: multiple choice with tricky wording. Use zyBooks for terms plus a plain-language source (Common Sense Guide, Prof Lusby videos).';
+COURSES.D427.res='OA: mirrors the PA, with a syntax reference sheet in the exam. Practice JOINs and aggregates until they are automatic.';
+COURSES.D286.res='OA: coding questions graded on exact output. Drill the zyBooks labs and PA; practice random ranges and Scanner input.';
+COURSES.D280.res='Graded by one project (PA). Use this deck for concepts and spend most of your time building.';
+COURSES.D326.res='Graded by a project (PA). Use this deck for concepts.';
+COURSES.D279.res='Graded by a project (task). Use this deck for vocabulary.';
+COURSES.D479.res='Graded by a project (task). Use this deck for vocabulary.';
 let DECKCFG={};try{const o=JSON.parse(localStorage.getItem('deckCfg')||'{}');if(o&&typeof o==='object')DECKCFG=o}catch(e){}
 const hid=s=>'b'+[...String(s)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7).toString(36);
 function cfgOf(code){const d=DECKCFG[code]&&typeof DECKCFG[code]==='object'?DECKCFG[code]:{};return{n:typeof d.n==='number'?d.n:15,instant:!!d.instant,offT:Array.isArray(d.offT)?d.offT.map(String):[],offQ:Array.isArray(d.offQ)?d.offQ.map(String):[],edits:d.edits&&typeof d.edits==='object'?d.edits:{},added:Array.isArray(d.added)?d.added:[]}}
@@ -990,7 +1139,7 @@ function drawSessions(gen){
       const mine=runs.filter(e=>(e.course||'C955')===k).sort((a,b)=>b.start-a.start),last=mine[0];
       const info=mine.length?`${mine.length} session${mine.length>1?'s':''}, last ${esc(last.correct)}/${esc(last.total)} (${esc(last.pct)}%)`:'no sessions yet';
       const cf=cfgOf(k),cnt=c.bank?`${getBank(k).length}-question bank, ${cf.n||'all'} per set`:`endless generated questions, ${cf.n} per set`;
-      return `<div class="ses-row"><span class="dcode">${k}</span><span class="ses-name">${c.name}<small>${cnt}${cf.instant?', instant check':''}, ${info}</small></span><span class="ses-btns"><button type="button" class="sn-btn ses-ed" data-ed="${k}">edit</button><button type="button" class="dymo dymo-btn ses-go" data-course="${k}">${k===course?'continue':'start'}</button></span></div>`}).join('')+`</section>`});
+      return `<div class="ses-row"><span class="dcode">${k}</span><span class="ses-name">${c.name}<small>${cnt}${cf.instant?', instant check':''}, ${info}</small>${c.res?`<span class="ses-res">${esc(c.res)}</span>`:''}</span><span class="ses-btns"><button type="button" class="sn-btn ses-ed" data-ed="${k}">edit</button><button type="button" class="dymo dymo-btn ses-go" data-course="${k}">${k===course?'continue':'start'}</button></span></div>`}).join('')+`</section>`});
   el.innerHTML=h;
 }
 let EDC=null,EDQ=null;
