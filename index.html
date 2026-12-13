@@ -502,7 +502,7 @@ body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view
   <main id="quiz" style="display:flex;flex-direction:column;gap:18px"></main>
   <section class="done" id="done" hidden></section>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="pencil" filterUnits="userSpaceOnUse" x="-50" y="-50" width="800" height="1400"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="marker" filterUnits="userSpaceOnUse" x="-50" y="-50" width="800" height="1400"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.25" numOctaves="1" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
-  <section class="done hist" id="hist"><h2><span class="dymo" style="font-size:15px;line-height:26px;padding:0 12px">Test history</span></h2><p class="sub" id="histNote" style="margin:0 0 10px">Saved in this browser.</p><div class="charts" id="charts" hidden></div><div class="ctw" id="histBody"></div><div id="reviewBox"></div></section>
+  <section class="done hist" id="hist"><h2><span class="dymo" style="font-size:15px;line-height:26px;padding:0 12px">Test history</span></h2><p class="sub" id="histNote" style="margin:0 0 10px">Saved in this browser.</p><button type="button" id="exportHist" class="dymo dymo-btn" style="margin:0 0 10px">Export results (JSON)</button><div class="charts" id="charts" hidden></div><div class="ctw" id="histBody"></div><div id="reviewBox"></div></section>
   <div class="degree" id="degree" aria-label="Degree progress"></div>
   <div class="degree" id="sessions" aria-label="Study sessions"></div>
   <div class="degree" id="general" aria-label="General knowledge"></div>
@@ -1677,6 +1677,13 @@ async function sync(){
   try{const h=loadHist();for(const e of h){if(e.synced)continue;const{synced,...body}=e;try{await DB.collection('results').doc(e.id).set(body);e.synced=true;saveHist(h)}catch(err){break}}}
   finally{syncing=false}
 }
+function exportHist(){
+  const all={};loadHist().forEach(e=>{all[e.id]=e});Object.values(remote).forEach(e=>{if(e&&e.id)all[e.id]=e});
+  const rows=Object.values(all).filter(e=>e&&e.endISO).map(({qs,synced,...e})=>({...e,courseName:COURSES[e.course]?COURSES[e.course].name:e.course,aiAllowed:false}));
+  const blob=new Blob([JSON.stringify({app:'MikeStudyApp',exported:new Date().toISOString(),results:rows},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='study-results-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+document.addEventListener('click',ev=>{if(ev.target.closest('#exportHist'))exportHist()});
 function drawHist(){
   const all={};loadHist().forEach(e=>{all[e.id]=e});Object.values(remote).forEach(e=>{if(e&&e.id)all[e.id]=e});
   const rows=Object.values(all).filter(e=>typeof e.start==='number'&&typeof e.end==='number').sort((a,b)=>b.start-a.start);
