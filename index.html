@@ -480,6 +480,7 @@ body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view
     <div class="row"><p class="row-h">Background style</p><div class="seg" id="bgSeg" role="group" aria-label="Background style"></div></div>
     <div class="row"><p class="row-h"><label for="bgOp">Background opacity</label> <output id="bgOpOut" for="bgOp">100%</output></p><input type="range" id="bgOp" min="0" max="100" step="5" value="100"></div>
     <div class="row"><p class="row-h">Background motion</p><label class="sw"><input type="checkbox" id="bgMotion" checked><span class="sw-track"></span><span id="bgMotionTxt">on</span></label></div>
+    <div class="row"><p class="row-h">Backup</p><div class="acts"><button type="button" class="sn-btn" id="bkExport">export</button><button type="button" class="sn-btn" id="bkImport">import</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden><p class="sub" id="bkNote" style="margin:6px 0 0" aria-live="polite"></p></div>
     <div class="acts"><button type="button" class="sn-btn" id="setReset">reset</button><button type="button" class="dymo dymo-btn" id="setDone">done</button></div>
   </div>
 </div>
@@ -1648,8 +1649,8 @@ let DB=null,remote={},syncing=false,SESS={},HROWS={},RV={id:null,missedOnly:true
 const safeExp=s=>esc(s||'').replace(/&lt;(\/?)code&gt;/g,'<$1code>');
 function drawReview(scroll){
   const box=document.getElementById('reviewBox');if(!box)return;const e=RV.id&&HROWS[RV.id];if(!e){box.innerHTML='';return}
-  const n=SESS[e.id]||'?',qs=Array.isArray(e.qs)?e.qs:null;
-  let h=`<div class="rv-head"><span class="dymo">Test #${n} review</span><span class="rv-sub">${esc(fmtDay(e.start))}, ${esc(e.correct)}/${esc(e.total)} (${esc(e.pct)}%)${e.focusLabel?', '+esc(e.focusLabel):''}</span><span class="rv-ctl">${qs?`<button type="button" id="rvToggle" class="sn-btn">${RV.missedOnly?'show all':'missed only'}</button>`:''}<button type="button" id="rvClose" class="sn-btn">close</button></span></div>`;
+  const n=SESS[e.id]||'?',qs=Array.isArray(e.qs)?e.qs:null,missN=qs?qs.filter(q=>q.pick!==q.a).length:0;
+  let h=`<div class="rv-head"><span class="dymo">Test #${n} review</span><span class="rv-sub">${esc(fmtDay(e.start))}, ${esc(e.correct)}/${esc(e.total)} (${esc(e.pct)}%)${e.focusLabel?', '+esc(e.focusLabel):''}</span><span class="rv-ctl">${qs?`<button type="button" id="rvPractice" class="sn-btn"${missN?'':' disabled'}>practice missed (${missN})</button><button type="button" id="rvToggle" class="sn-btn">${RV.missedOnly?'show all':'missed only'}</button>`:''}<button type="button" id="rvClose" class="sn-btn">close</button></span></div>`;
   if(!qs){const m=e.missed&&typeof e.missed==='object'&&Object.keys(e.missed).length?Object.entries(e.missed).map(([k,v])=>`<span class="hl" style="--c:${topicColor(k)}">${esc(k)}</span> ×${esc(v)}`).join(' '):'none';h+=`<p class="rv-none">Question text wasn't saved for this test (saving started with test #6). Missed topics: ${m}</p>`}
   else{
     const list=qs.map((q,i)=>({q,i})).filter(({q})=>!RV.missedOnly||q.pick!==q.a);
@@ -1877,7 +1878,39 @@ document.getElementById('hist').addEventListener('click',ev=>{
   const b=ev.target.closest('.rv-btn');if(b){RV.id=b.dataset.id;drawReview(true);return}
   if(ev.target.closest('#rvClose')){RV.id=null;drawReview();document.getElementById('histBody').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(ev.target.closest('#rvToggle')){RV.missedOnly=!RV.missedOnly;drawReview()}
+  if(ev.target.closest('#rvPractice')){practiceMissed(RV.id)}
 });
+function practiceMissed(id){
+  const e=HROWS[id];if(!e||!Array.isArray(e.qs))return;
+  const miss=e.qs.filter(q=>q.pick!==q.a);if(!miss.length)return;
+  course=e.course&&COURSES[e.course]?e.course:'C955';try{localStorage.setItem('studyCourse',course)}catch(x){}
+  Q=miss.map(q=>{let tbl=null;try{tbl=q.tbl?JSON.parse(q.tbl):null}catch(x){}return{t:q.t,s:q.s,s2:q.s2||'',tbl,o:q.o,a:q.a,e:q.e,bk:!!q.bk}});
+  state=Q.map(()=>({pick:null,checked:false}));run={start:null,end:null};
+  save();tick();RV.id=null;drawReview();
+  location.hash='#quiz';render();scrollTo(0,0);
+}
+function bkNote(t){const n=document.getElementById('bkNote');if(n)n.textContent=t}
+function backupExport(){
+  const rd=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(f))}catch(x){return f}};
+  const data={app:'mikestudyapp',version:1,exported:new Date().toISOString(),results:loadHist(),deckCfg:DECKCFG,degreeOv:rd('degreeOv',{}),studyPrefs:rd('studyPrefs',{})};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='mikestudyapp-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  bkNote(`Exported ${data.results.length} test${data.results.length===1?'':'s'}.`);
+}
+async function backupImport(file){
+  let d;try{d=JSON.parse(await file.text())}catch(x){d=null}
+  if(!d||d.app!=='mikestudyapp'||!Array.isArray(d.results)){bkNote('That file is not a Study App backup.');return}
+  const h=loadHist(),seen=new Set(h.map(e=>String(e.id)));let added=0;
+  for(const e of d.results){if(e&&e.id!=null&&!seen.has(String(e.id))&&typeof e.start==='number'&&typeof e.end==='number'){h.push({...e,id:String(e.id),synced:false});seen.add(String(e.id));added++}}
+  saveHist(h);
+  if(d.deckCfg&&typeof d.deckCfg==='object'){DECKCFG={...DECKCFG,...d.deckCfg};saveCfg()}
+  try{if(d.degreeOv&&typeof d.degreeOv==='object')localStorage.setItem('degreeOv',JSON.stringify(d.degreeOv));if(d.studyPrefs&&typeof d.studyPrefs==='object')localStorage.setItem('studyPrefs',JSON.stringify(d.studyPrefs))}catch(x){}
+  sync();bkNote(`Imported ${added} new test${added===1?'':'s'}. Reloading…`);setTimeout(()=>location.reload(),900);
+}
+document.getElementById('bkExport').addEventListener('click',backupExport);
+document.getElementById('bkImport').addEventListener('click',()=>document.getElementById('bkFile').click());
+document.getElementById('bkFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)backupImport(f)});
 let hrt;addEventListener('resize',()=>{clearTimeout(hrt);hrt=setTimeout(drawHist,200)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawHist);
 (async()=>{
