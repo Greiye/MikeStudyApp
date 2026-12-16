@@ -312,6 +312,29 @@ body.view-sessions .bar,body.view-sessions #quiz,body.view-sessions #done,body.v
 .sn-tab4[aria-current]{box-shadow:inset 3px 0 0 #f2b45e}
 body:not(.view-general) #general{display:none}
 body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view-general .cover .note{display:none!important}
+body.view-degree #drills,body.view-results #drills,body.view-sessions #drills,body.view-general #drills{display:none!important}
+.drills .sub{margin:0 0 10px}
+.drills .dr-map table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.45;margin:8px 0}
+.drills .dr-map td,.drills .dr-map th{border:1px solid var(--line);padding:5px 7px;vertical-align:top;text-align:left}
+.drills .dr-map td.n{white-space:nowrap}
+.drills summary{cursor:pointer;color:#2a4d8f}
+.drills .dr-grp{margin:14px 0 6px;font-weight:600}
+.drills .dr-list{display:flex;flex-wrap:wrap;gap:6px}
+.drills .dr-chip{font:inherit;font-size:13.5px;line-height:1.3;padding:4px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);cursor:pointer}
+.drills .dr-chip.ok{border-color:var(--good);background:var(--good-soft)}
+.drills .dr-chip.ok::before{content:'✓ '}
+.drills .dr-chip[aria-current=true]{outline:2px solid var(--accent);outline-offset:1px}
+.drills .dr-cur{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+.drills .dr-title{margin:0 0 6px}
+.drills .dr-pass{color:var(--good);font-weight:600}
+.drills .dr-lab{margin:10px 0 2px;font-size:13px;color:var(--muted)}
+.drills pre{font-family:var(--mono);font-size:13.5px;line-height:1.45;background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:0;white-space:pre-wrap;overflow-x:auto}
+.drills .ws{color:#b0a493}
+.drills textarea{display:block;width:100%;box-sizing:border-box;min-height:220px;margin:12px 0 0;font-family:var(--mono);font-size:14px;line-height:1.5;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fffdf7;color:#1e1a15;tab-size:4;resize:vertical}
+.drills .dr-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.drills .dr-good{color:var(--good);margin:6px 0}
+.drills .dr-bad{color:var(--bad);margin:10px 0 4px}
+.drills .dr-note{color:var(--muted);font-size:13.5px;margin:6px 0}
 .sn-list a[data-active]{background:rgba(255,242,163,.75)}
 .course-tag{font-size:11px!important;line-height:20px!important;padding:0 8px!important;background:#1f4e8c!important}
 .ses-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;column-gap:10px;align-items:start;line-height:26px}
@@ -426,7 +449,8 @@ body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view
     </ul>
     <p class="sn-h">Term 6 classes</p>
     <ul class="sn-list">
-      <li><a href="#quiz" data-course="D335">D335 Intro to Programming in Python<small>practice bank</small></a></li>
+      <li><a href="#quiz" data-course="D335">D335 Intro to Programming in Python<small>practice bank, by competency</small></a></li>
+      <li><a href="#quiz" data-course="D335" data-drills="1">D335 coding drills<small>25 exact-output labs, run in the browser</small></a></li>
       <li><a href="#quiz" data-course="C949">C949 Data Structures and Algorithms I<small>practice bank</small></a></li>
       <li><a href="#quiz" data-course="D427">D427 Data Management - Applications<small>practice bank</small></a></li>
       <li><a href="#quiz" data-course="D280">D280 JavaScript Programming<small>practice bank</small></a></li>
@@ -497,10 +521,12 @@ body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view
     <button class="reset" id="reset" type="button">redo</button>
     <button class="reset" id="new" type="button">new set</button>
     <button class="reset" id="editSes" type="button">edit set</button>
+    <button class="reset" id="drGo" type="button" hidden>drills ↓</button>
     <label class="focus-l">topic <select id="focusSel"></select></label>
   </div>
   <main id="quiz" style="display:flex;flex-direction:column;gap:18px"></main>
   <section class="done" id="done" hidden></section>
+  <section class="done hist drills" id="drills" hidden aria-label="Coding drills"></section>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="pencil" filterUnits="userSpaceOnUse" x="-50" y="-50" width="800" height="1400"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="marker" filterUnits="userSpaceOnUse" x="-50" y="-50" width="800" height="1400"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.25" numOctaves="1" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
   <section class="done hist" id="hist"><h2><span class="dymo" style="font-size:15px;line-height:26px;padding:0 12px">Test history</span></h2><p class="sub" id="histNote" style="margin:0 0 10px">Saved in this browser.</p><button type="button" id="exportHist" class="dymo dymo-btn" style="margin:0 0 10px">Export results (JSON)</button><div class="charts" id="charts" hidden></div><div class="ctw" id="histBody"></div><div id="reviewBox"></div></section>
   <div class="degree" id="degree" aria-label="Degree progress"></div>
@@ -508,6 +534,170 @@ body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view
   <div class="degree" id="general" aria-label="General knowledge"></div>
 </div>
 
+<script>/*D335-DATA-START*/
+// D335 practice data: objective map, multiple-choice questions, coding drills.
+// tests/check_d335.py checks it in CI: every "What prints?" answer and every drill's expected output are run in Python.
+const D335X={
+"map":[
+ {"id": "C1", "short": "Scripts with basic programming concepts", "comp": "The learner creates Python scripts with basic programming concepts.", "stage1": "Variables, data types and strings; lists and dictionaries for part numbers, RMA IDs and inspection statuses.", "topics": ["Data types", "Operators", "Boolean logic", "Strings", "Formatting", "Output", "Exact output", "Input", "Input/output", "Lists", "Dictionaries", "Tuples & sets"]},
+ {"id": "C2", "short": "Control flow with functions and loops", "comp": "The learner creates control flow with functions and loops.", "stage1": "Conditionals (if/else), for and while loops, and functions.", "topics": ["Branching", "Loops", "Functions"]},
+ {"id": "C3", "short": "Packages, modules and libraries", "comp": "The learner implements code with packages, modules, and libraries.", "stage1": "Reading and writing CSV files, try/except, and folders with os and pathlib. The RMA photo renamer project lives here.", "topics": ["Modules", "Files", "os & pathlib", "Exceptions"]}
+],
+"mc":[
+ ["Data types", "What prints?\n`x = '5'`\n`y = 2`\n`print(x * y)`", "55", ["10", "52", "TypeError"], "A string times an int repeats the string: '5' * 2 is '55'."],
+ ["Data types", "What prints?\n`qty = int('12') + int(3.9)`\n`print(qty)`", "15", ["15.9", "16", "123"], "int(3.9) cuts off the decimal part, giving 3, so 12 + 3 = 15."],
+ ["Data types", "Which converts the text '7.5' to a number you can do math with?", "`float('7.5')`", ["`int('7.5')`", "`str(7.5)`", "`number('7.5')`"], "int('7.5') raises ValueError. float() accepts a decimal point."],
+ ["Data types", "What prints?\n`print(type(10 // 3).__name__, type(10 / 2).__name__)`", "int float", ["int int", "float float", "float int"], "// on two ints gives an int. / always gives a float, even 10 / 2 = 5.0."],
+ ["Data types", "Which variable name is valid in Python?", "`part_count2`", ["`2part_count`", "`part-count`", "`class`"], "Names can't start with a digit, can't contain -, and can't be a keyword like class."],
+ ["Data types", "What prints?\n`a = 3`\n`b = a`\n`a = a + 1`\n`print(a, b)`", "4 3", ["4 4", "3 3", "3 4"], "a = a + 1 points a at a new value. b still holds 3."],
+ ["Data types", "What prints?\n`print(bool(''), bool('0'), bool(0))`", "False True False", ["False False False", "True True False", "False True True"], "Only the empty string is falsy. '0' is a non-empty string, so it's True."],
+ ["Data types", "What prints?\n`print(round(2.5), round(3.5))`", "2 4", ["3 4", "2 3", "3 3"], "Python rounds a half to the nearest even number."],
+ ["Operators", "What prints?\n`print(2 + 3 * 4 ** 2)`", "50", ["400", "80", "98"], "** first (16), then * (48), then + (50)."],
+ ["Operators", "What prints?\n`print(7 % 3, -7 % 3)`", "1 2", ["1 -1", "1 -2", "2 1"], "Python's % takes the sign of the divisor, so -7 % 3 is 2."],
+ ["Operators", "What prints?\n`qty = 10`\n`qty += 5`\n`qty *= 2`\n`print(qty)`", "30", ["20", "25", "15"], "10 + 5 = 15, then 15 × 2 = 30."],
+ ["Operators", "What prints?\n`print(5 > 3 and 2 > 4 or not False)`", "True", ["False", "None", "An error"], "and runs before or: (True and False) is False, and False or True is True."],
+ ["Operators", "What prints?\n`print(10 == 10.0, 'a' < 'b', 3 != 3)`", "True True False", ["False True False", "True False False", "True True True"], "10 == 10.0 compares values. Strings compare character by character."],
+ ["Operators", "Which is True only when qty is from 1 to 50, including both?", "`1 <= qty <= 50`", ["`1 < qty < 50`", "`qty >= 1 or qty <= 50`", "`qty in range(1, 50)`"], "Python allows chained comparisons. range(1, 50) stops at 49."],
+ ["Operators", "What prints?\n`print(2 ** -1, 9 ** 0.5)`", "0.5 3.0", ["-2 3", "0 3", "0.5 3"], "A negative exponent gives a reciprocal. ** 0.5 is a square root and returns a float."],
+ ["Operators", "What prints?\n`x = 17`\n`print(x // 5 * 5 + x % 5)`", "17", ["15", "2", "20"], "(x // 5) * 5 + x % 5 always rebuilds x."],
+ ["Strings", "What prints?\n`tag = 'RMA-0015T129'`\n`print(tag[4:], tag[:3].lower())`", "0015T129 rma", ["-0015T129 rma", "0015T129 RMA", "0015T12 rma"], "tag[4:] starts after 'RMA-'. [:3] is 'RMA'."],
+ ["Strings", "What prints?\n`s = 'PXL_20261216_101500.jpg'`\n`print(s.split('_')[1])`", "20261216", ["PXL", "101500.jpg", "20261216_101500"], "split('_') gives ['PXL', '20261216', '101500.jpg']. Index 1 is the date."],
+ ["Strings", "What prints?\n`print('ferrocote'.find('o'), 'paint'.find('z'))`", "4 -1", ["5 -1", "4 None", "4 ValueError"], "find returns the first index, or -1 when it's not there. index() would raise ValueError."],
+ ["Strings", "What prints?\n`name = 'brake disc'`\n`print(name.title(), name.capitalize())`", "Brake Disc Brake disc", ["Brake Disc Brake Disc", "Brake disc Brake Disc", "BRAKE DISC Brake disc"], "title() capitalizes every word. capitalize() only the first character."],
+ ["Strings", "What prints?\n`s = 'wheel'`\n`print(len(s), s[-1], s[1:-1])`", "5 l hee", ["5 l heel", "4 l hee", "5 e hee"], "-1 is the last character. [1:-1] drops the first and last."],
+ ["Strings", "What prints?\n`print('0015T129'.isdigit(), '0042'.isdigit())`", "False True", ["True True", "False False", "True False"], "isdigit() is True only when every character is a digit."],
+ ["Strings", "What prints?\n`print('paint,paint,coat'.replace('paint', 'PNT', 1))`", "PNT,paint,coat", ["PNT,PNT,coat", "paint,PNT,coat", "PNT"], "The third argument limits how many replacements happen."],
+ ["Strings", "`s = 'bin'`. What happens with `s[0] = 'B'`?", "TypeError, because strings can't be changed in place", ["s becomes 'Bin'", "s becomes 'B'", "IndexError"], "Build a new string instead: `s = 'B' + s[1:]`."],
+ ["Strings", "What prints?\n`print('ok' in 'Brake ok', 'OK' in 'Brake ok')`", "True False", ["True True", "False False", "False True"], "in on strings checks for a substring, and it's case-sensitive."],
+ ["Formatting", "What prints?\n`qty = 7`\n`print(f'{qty:*>4}')`", "***7", ["7***", "0007", "*7**"], "The character before > is the fill. > right-aligns in a field 4 wide."],
+ ["Formatting", "What prints?\n`price = 1234.5`\n`print(f'${price:,.2f}')`", "$1,234.50", ["$1234.50", "$1,234.5", "$1,234"], ", adds thousands separators. .2f keeps two decimals."],
+ ["Formatting", "What prints?\n`rate = 0.956`\n`print(f'{rate:.1%}')`", "95.6%", ["0.96%", "96%", "95.60%"], "% multiplies by 100 and adds a percent sign. .1 keeps one decimal."],
+ ["Formatting", "What prints?\n`print('Qty:', 5, 'Bin:', 'A-03')`", "Qty: 5 Bin: A-03", ["Qty:5Bin:A-03", "Qty: 5, Bin: A-03", "Qty:5 Bin:A-03"], "print puts one space between arguments by default."],
+ ["Formatting", "What prints?\n`print('RMA', '0015T129', sep='-', end='!\\n')`", "RMA-0015T129!", ["RMA 0015T129!", "RMA-0015T129-!", "RMA-0015T129"], "sep goes between arguments. end replaces the newline at the end."],
+ ["Formatting", "What prints?\n`part, qty = 'A12', 3`\n`print('%s x%d' % (part, qty))`", "A12 x3", ["A12 x 3", "%s x%d", "A12x3"], "Older % formatting: %s takes a string, %d an int."],
+ ["Formatting", "What prints?\n`print('{} of {}'.format(3, 10))`", "3 of 10", ["{} of {}", "10 of 3", "3 of 10."], "format() fills each {} in order."],
+ ["Formatting", "What prints?\n`print(f'{3/8:.3f}', round(3/8, 2))`", "0.375 0.38", ["0.375 0.375", "0.38 0.38", "0.375 0.37"], "3/8 is exactly 0.375. round() to 2 places rounds the half to the even digit, 8."],
+ ["Input", "The lab's input is `0015T129 12` on one line. Which reads the part and the qty?", "`part, qty = input().split()` then `qty = int(qty)`", ["`part, qty = int(input())`", "`part = input()` then `qty = input()`", "`part, qty = input().split(',')`"], "Both values share a line, separated by a space, so split() on whitespace."],
+ ["Input", "A zyBooks lab feeds three lines of input. How many times does your program call input()?", "3, once per line", ["1, because input() reads everything", "0, because the data is already in a variable", "It depends on how long the lines are"], "Each input() call reads exactly one line."],
+ ["Input", "Why does `qty = input('Enter qty: ')` often fail an exact-output lab?", "The prompt text gets printed, and the expected output doesn't include it", ["input() can't take an argument", "The prompt changes the value", "It reads two lines"], "Print only what the lab asks for. Leave prompts out unless the lab shows them."],
+ ["Input", "Which reads a line of space-separated numbers into a list of ints?", "`nums = [int(x) for x in input().split()]`", ["`nums = int(input().split())`", "`nums = list(input())`", "`nums = input().split(int)`"], "split() gives a list of strings. Convert each one."],
+ ["Input", "The user types ` rma1 ` with spaces around it. What does `input().strip().upper()` return?", "'RMA1'", ["' RMA1 '", "An error", "'rma1'"], "Methods chain left to right: strip, then upper."],
+ ["Input", "What does `input()` raise when there's no input left to read?", "EOFError", ["ValueError", "StopIteration", "Nothing; it returns None"], "Labs say how many lines to read, or give a sentinel like -1 to stop on."],
+ ["Lists", "What prints?\n`bins = ['A-01', 'A-02']`\n`bins.insert(0, 'A-00')`\n`print(bins)`", "['A-00', 'A-01', 'A-02']", ["['A-01', 'A-00', 'A-02']", "['A-01', 'A-02', 'A-00']", "['A-00']"], "insert(i, x) puts x before index i."],
+ ["Lists", "What prints?\n`qty = [5, 0, 12, 3]`\n`print(max(qty), min(qty), sum(qty))`", "12 0 20", ["12 0 4", "12 3 20", "5 3 20"], "max, min and sum work on any list of numbers."],
+ ["Lists", "What prints?\n`parts = ['b', 'a', 'c']`\n`print(sorted(parts), parts)`", "['a', 'b', 'c'] ['b', 'a', 'c']", ["['a', 'b', 'c'] ['a', 'b', 'c']", "None ['a', 'b', 'c']", "['c', 'b', 'a'] ['b', 'a', 'c']"], "sorted() returns a new list and leaves the original alone."],
+ ["Lists", "What prints?\n`qty = [3, 8, 1]`\n`qty.remove(8)`\n`print(qty, len(qty))`", "[3, 1] 2", ["[3, 8] 2", "[8] 1", "[3, 1] 3"], "remove(x) deletes the first item equal to x, not the item at index x."],
+ ["Lists", "What prints?\n`items = ['nut', 'bolt']`\n`items.append(['washer'])`\n`print(len(items))`", "3", ["4", "2", "An error"], "append adds the whole list as one item: ['nut', 'bolt', ['washer']]."],
+ ["Lists", "What prints?\n`ids = [10, 20, 30, 40]`\n`print(ids[1:3], ids.index(30))`", "[20, 30] 2", ["[20, 30, 40] 2", "[10, 20] 2", "[20, 30] 3"], "The slice stops before index 3. index(30) returns its position, 2."],
+ ["Lists", "What prints?\n`codes = ['PASS', 'FAIL', 'PASS']`\n`print(codes.count('PASS'), 'HOLD' in codes)`", "2 False", ["2 True", "1 False", "3 False"], "count tallies matches. in checks membership."],
+ ["Lists", "What prints?\n`grid = [[1, 2], [3, 4]]`\n`print(grid[1][0])`", "3", ["2", "[3, 4]", "1"], "grid[1] is [3, 4], and [0] of that is 3."],
+ ["Lists", "What prints?\n`sq = [n * n for n in range(1, 5) if n % 2 == 0]`\n`print(sq)`", "[4, 16]", ["[1, 9]", "[4, 16, 36]", "[2, 4]"], "n runs 1 to 4, keeps the evens 2 and 4, and squares them."],
+ ["Dictionaries", "What prints?\n`bins = {'0015T129': 'A-03'}`\n`bins['0022B310'] = 'B-11'`\n`print(len(bins), bins['0022B310'])`", "2 B-11", ["1 B-11", "2 0022B310", "KeyError"], "Assigning to a new key adds it."],
+ ["Dictionaries", "What prints?\n`stock = {'nut': 40, 'bolt': 12}`\n`stock['nut'] -= 5`\n`print(stock)`", "{'nut': 35, 'bolt': 12}", ["{'nut': 40, 'bolt': 12}", "{'nut': -5, 'bolt': 12}", "{'bolt': 12, 'nut': 35}"], "Dicts keep insertion order, and you update a value through its key."],
+ ["Dictionaries", "What prints?\n`d = {'a': 1, 'b': 2}`\n`print(list(d.keys()), list(d.values()))`", "['a', 'b'] [1, 2]", ["['a', 'b'] ['1', '2']", "[('a', 1), ('b', 2)]", "['a', 1] ['b', 2]"], "keys() and values() give views. list() turns them into lists."],
+ ["Dictionaries", "What prints?\n`counts = {}`\n`for s in ['PASS', 'FAIL', 'PASS']:`\n`    counts[s] = counts.get(s, 0) + 1`\n`print(counts)`", "{'PASS': 2, 'FAIL': 1}", ["{'PASS': 1, 'FAIL': 1}", "{'FAIL': 1, 'PASS': 2}", "KeyError"], "get(s, 0) supplies 0 the first time each key shows up."],
+ ["Dictionaries", "What prints?\n`d = {'qty': 5}`\n`print('qty' in d, 5 in d)`", "True False", ["True True", "False True", "False False"], "in on a dict checks keys, not values. Use `5 in d.values()` for values."],
+ ["Dictionaries", "What prints?\n`part = {'id': 'A12', 'qty': 3}`\n`for k in part:`\n`    print(k, end=' ')`", "id qty", ["A12 3", "id A12 qty 3", "('id', 'A12') ('qty', 3)"], "Looping over a dict gives its keys."],
+ ["Dictionaries", "Which removes every item from the dict `stock`?", "`stock.clear()`", ["`del stock[]`", "`stock.remove()`", "`stock.pop()`"], "clear() empties it in place. pop() needs a key."],
+ ["Dictionaries", "What prints?\n`inv = {'nut': 3, 'bolt': 9, 'pin': 5}`\n`print(sorted(inv, key=inv.get))`", "['nut', 'pin', 'bolt']", ["['bolt', 'nut', 'pin']", "[3, 5, 9]", "['bolt', 'pin', 'nut']"], "sorted over a dict sorts its keys. key=inv.get orders them by value."],
+ ["Tuples & sets", "What prints?\n`loc = ('A', 3)`\n`aisle, shelf = loc`\n`print(aisle, shelf)`", "A 3", ["('A', 3)", "A3", "An error"], "Tuple unpacking assigns each item to a name in order."],
+ ["Tuples & sets", "`loc = ('A', 3)`. What happens with `loc[1] = 4`?", "TypeError, because tuples can't be changed", ["loc becomes ('A', 4)", "loc becomes ('A', 3, 4)", "IndexError"], "Tuples are immutable, like strings."],
+ ["Tuples & sets", "What prints?\n`parts = ['nut', 'bolt', 'nut', 'pin']`\n`print(len(set(parts)))`", "3", ["4", "2", "1"], "A set keeps one copy of each value."],
+ ["Tuples & sets", "What prints?\n`a = {'nut', 'bolt'}`\n`b = {'bolt', 'pin'}`\n`print(sorted(a & b), sorted(a | b))`", "['bolt'] ['bolt', 'nut', 'pin']", ["['bolt'] ['nut', 'pin']", "['nut', 'pin'] ['bolt']", "['bolt', 'nut', 'pin'] ['bolt']"], "& is intersection. | is union."],
+ ["Tuples & sets", "What prints?\n`a = {'nut', 'bolt', 'pin'}`\n`print(sorted(a - {'pin'}))`", "['bolt', 'nut']", ["['pin']", "['nut', 'bolt']", "['bolt', 'nut', 'pin']"], "- removes the other set's items, and sorted() puts the rest in order."],
+ ["Tuples & sets", "How do you write a tuple holding just the number 5?", "`(5,)`", ["`(5)`", "`tuple(5)`", "`[5]`"], "Without the comma, (5) is just the int 5 in parentheses."],
+ ["Tuples & sets", "Which makes an empty set?", "`set()`", ["`{}`", "`()`", "`[]`"], "`{}` is an empty dict."],
+ ["Tuples & sets", "What prints?\n`pairs = [('nut', 3), ('bolt', 1)]`\n`for name, qty in pairs:`\n`    print(name * qty)`", "nutnutnut\nbolt", ["nut3\nbolt1", "nut nut nut\nbolt", "3nut\n1bolt"], "Each tuple unpacks into name and qty, and string × int repeats."],
+ ["Branching", "What prints?\n`qty = 0`\n`if qty:`\n`    print('in stock')`\n`else:`\n`    print('out')`", "out", ["in stock", "0", "Nothing"], "0 is falsy, so the else branch runs."],
+ ["Branching", "What prints?\n`days = 30`\n`if days < 0:`\n`    print('EXPIRED')`\n`elif days <= 30:`\n`    print('USE FIRST')`\n`elif days <= 90:`\n`    print('SOON')`\n`else:`\n`    print('OK')`", "USE FIRST", ["SOON", "OK", "USE FIRST\nSOON"], "The first true condition wins, and the rest are skipped."],
+ ["Branching", "What prints?\n`status = 'HOLD'`\n`if status == 'PASS' or 'FAIL':`\n`    print('decided')`\n`else:`\n`    print('pending')`", "decided", ["pending", "An error", "Nothing"], "`or 'FAIL'` is always truthy. Write `status in ('PASS', 'FAIL')` instead."],
+ ["Branching", "What prints?\n`x = 15`\n`if x > 10:`\n`    print('A')`\n`if x > 5:`\n`    print('B')`", "A\nB", ["A", "B", "Nothing"], "Two separate ifs are each checked. Only an elif would be skipped."],
+ ["Branching", "What prints?\n`qty = 4`\n`label = 'bulk' if qty >= 10 else 'single'`\n`print(label)`", "single", ["bulk", "4", "None"], "A conditional expression: value_if_true if condition else value_if_false."],
+ ["Branching", "What's wrong here?\n`if qty > 0`\n`    print('ok')`", "The if line is missing a colon", ["print needs its parentheses removed", "qty has to be declared first", "Nothing"], "Every if, elif, else, for, while and def line ends with a colon."],
+ ["Branching", "What prints?\n`damaged, qty = False, 0`\n`if damaged:`\n`    print('REJECT')`\n`elif qty == 0:`\n`    print('SHORT')`\n`else:`\n`    print('ACCEPT')`", "SHORT", ["REJECT", "ACCEPT", "SHORT\nACCEPT"], "damaged is False, so the elif gets checked and runs."],
+ ["Branching", "What prints?\n`code = 'b'`\n`match code:`\n`    case 'a':`\n`        print('aisle')`\n`    case 'b':`\n`        print('bin')`\n`    case _:`\n`        print('?')`", "bin", ["aisle", "?", "bin\n?"], "match runs the first matching case. _ catches anything else. It needs Python 3.10 or later."],
+ ["Loops", "What prints?\n`total = 0`\n`for q in [4, 7, 2]:`\n`    total += q`\n`print(total)`", "13", ["2", "[4, 7, 2]", "0"], "An accumulator: start at 0 and add each item."],
+ ["Loops", "What prints?\n`for i in range(5, 0, -2):`\n`    print(i, end=' ')`", "5 3 1", ["5 4 3 2 1", "5 3", "4 2 0"], "A negative step counts down and stops before 0."],
+ ["Loops", "What prints?\n`n = 0`\n`while n < 3:`\n`    n += 1`\n`print(n)`", "3", ["2", "4", "0"], "The loop runs while n < 3 and stops once n reaches 3."],
+ ["Loops", "What prints?\n`for q in [3, 0, 5]:`\n`    if q == 0:`\n`        break`\n`    print(q)`", "3", ["3\n5", "3\n0", "Nothing"], "break leaves the whole loop at the 0."],
+ ["Loops", "What prints?\n`for q in [3, 0, 5]:`\n`    if q == 0:`\n`        continue`\n`    print(q)`", "3\n5", ["3", "3\n0\n5", "5"], "continue skips only the current pass."],
+ ["Loops", "What prints?\n`for r in range(2):`\n`    for c in range(3):`\n`        print('*', end='')`\n`    print()`", "***\n***", ["**\n**\n**", "******", "*\n*"], "The inner loop prints 3 stars, then print() ends the line. That happens twice."],
+ ["Loops", "What prints?\n`parts = ['nut', 'bolt']`\n`for i, p in enumerate(parts, start=1):`\n`    print(i, p)`", "1 nut\n2 bolt", ["0 nut\n1 bolt", "nut 1\nbolt 2", "1 nut 2 bolt"], "start=1 makes the count begin at 1."],
+ ["Loops", "What prints?\n`for i in range(3):`\n`    pass`\n`else:`\n`    print('done', i)`", "done 2", ["done 3", "Nothing", "done"], "A loop's else runs when it finishes without break. i keeps its last value, 2."],
+ ["Loops", "Which pattern reads quantities until the user enters -1?", "Read once before `while q != -1:`, then read again at the end of the loop body", ["`for q in input():`", "`while input() == -1:`", "`if q != -1: loop`"], "A sentinel loop reads before the loop and again at the end of each pass."],
+ ["Loops", "What prints?\n`parts = ['A', 'B', 'C']`\n`for p in reversed(parts):`\n`    print(p, end='')`", "CBA", ["ABC", "C B A", "['C', 'B', 'A']"], "reversed() walks the list from the end."],
+ ["Functions", "What prints?\n`def area(w, h=2):`\n`    return w * h`\n`print(area(3), area(3, 4))`", "6 12", ["3 12", "6 7", "12 12"], "h uses its default only when you leave it out."],
+ ["Functions", "What prints?\n`def tag(part, qty):`\n`    return f'{part}x{qty}'`\n`print(tag(qty=2, part='A12'))`", "A12x2", ["2xA12", "An error", "A12 x 2"], "Keyword arguments match by name, so their order doesn't matter."],
+ ["Functions", "What prints?\n`def stats(nums):`\n`    return min(nums), max(nums)`\n`lo, hi = stats([4, 9, 1])`\n`print(lo, hi)`", "1 9", ["4 1", "(1, 9)", "9 1"], "Returning two values returns a tuple, which unpacks into lo and hi."],
+ ["Functions", "What prints?\n`count = 10`\n`def bump():`\n`    count = 99`\n`bump()`\n`print(count)`", "10", ["99", "None", "UnboundLocalError"], "Assigning inside a function makes a new local variable. The global count is untouched."],
+ ["Functions", "What prints?\n`def add_item(items):`\n`    items.append('pin')`\n`box = ['nut']`\n`add_item(box)`\n`print(box)`", "['nut', 'pin']", ["['nut']", "['pin']", "None"], "The function gets the same list, so append changes the caller's list."],
+ ["Functions", "What prints?\n`def total(*qtys):`\n`    return sum(qtys)`\n`print(total(2, 3, 5))`", "10", ["(2, 3, 5)", "2", "An error"], "*qtys collects any number of positional arguments into a tuple."],
+ ["Functions", "Which line defines a function named yield_pct that takes good and total?", "`def yield_pct(good, total):`", ["`function yield_pct(good, total):`", "`def yield_pct(good, total)`", "`def yield_pct[good, total]:`"], "def, the name, the parameters in parentheses, then a colon."],
+ ["Functions", "What prints?\n`def check(q):`\n`    if q < 0:`\n`        return 'bad'`\n`    print('checked')`\n`print(check(5))`", "checked\nNone", ["checked", "None", "bad"], "With q = 5 the function prints, then reaches its end and returns None, which the outer print shows."],
+ ["Functions", "What prints?\n`def f(x):`\n`    return x * 2`\n`    print('after')`\n`print(f(4))`", "8", ["8\nafter", "after\n8", "4"], "return ends the function at once. The line after it never runs."],
+ ["Modules", "What prints?\n`import math`\n`print(math.ceil(27 / 6), math.floor(-1.5))`", "5 -2", ["4 -1", "5 -1", "4 -2"], "ceil rounds up. floor rounds down, toward negative infinity."],
+ ["Modules", "What prints?\n`from math import pi`\n`print(f'{pi:.2f}')`", "3.14", ["3.1", "3.142", "pi"], "from-import brings pi in directly, so there's no math. prefix."],
+ ["Modules", "What prints?\n`import math as m`\n`print(m.sqrt(49), m.pow(2, 3))`", "7.0 8.0", ["7 8", "7.0 8", "7 8.0"], "sqrt and math.pow return floats. Use ** for int powers."],
+ ["Modules", "After `from random import randint`, which call is correct?", "`randint(1, 6)`", ["`random.randint(1, 6)`", "`random(1, 6)`", "`randint[1, 6]`"], "from-import puts the name itself in your script, without the module prefix."],
+ ["Modules", "What does `import csv` do?", "Loads the standard library's csv module so you can use csv.reader and csv.writer", ["Downloads csv from the internet", "Opens a file named csv", "Converts the script to CSV"], "The standard library ships with Python. Third-party packages need installing first."],
+ ["Modules", "How do you install a third-party package like pandas, which Stage 2 of your path uses?", "Run `pip install pandas` in a terminal", ["`import pandas` installs it automatically", "Run `python install pandas`", "Call `pandas.install()`"], "pip runs in the terminal, not inside your script."],
+ ["Modules", "Which line runs code only when the file is run directly, not when it's imported?", "`if __name__ == '__main__':`", ["`if main():`", "`if __file__ == 'main':`", "`def __main__():`"], "A script run directly gets the name '__main__'. An imported module gets its own name."],
+ ["Modules", "What prints?\n`import datetime`\n`d = datetime.date(2026, 12, 16)`\n`print(d.strftime('%Y-%m-%d'), d.year)`", "2026-12-16 2026", ["2026/12/16 2026", "16-12-2026 2026", "2026-12-16 26"], "strftime formats a date. %Y is the 4-digit year."],
+ ["Modules", "What prints?\n`import statistics`\n`print(statistics.median([3, 9, 4, 1]))`", "3.5", ["4", "6.5", "3"], "Sorted, the list is 1, 3, 4, 9. The middle two average to 3.5."],
+ ["Files", "Which mode creates a new file, or erases an existing one, before writing?", "'w'", ["'a'", "'r'", "'r+'"], "Use 'a' to add to the end without erasing."],
+ ["Files", "Why open a CSV with `open('log.csv', newline='')`?", "So the csv module controls line endings and doesn't add blank rows", ["It skips the header row", "It makes the file read-only", "UTF-8 requires it"], "The csv docs recommend newline='' for both reading and writing."],
+ ["Files", "With `csv.DictReader(f)`, what is each row?", "A dict keyed by the header row's column names", ["A list of strings", "A tuple of numbers", "One long string"], "`row['qty']` is easier to read than remembering qty is column 2."],
+ ["Files", "What type are the values csv.reader gives you?", "Strings, even when they look like numbers", ["Ints and floats, automatically", "Bytes", "Whatever the header says"], "Convert them yourself, like `int(row[1])`."],
+ ["Files", "Which reads a whole text file into one string?", "`f.read()`", ["`f.readline()`", "`f.readlines()`", "`f.write()`"], "readline() returns one line. readlines() returns a list of lines."],
+ ["Files", "Which writes the line `A12,3` followed by a newline?", "`f.write('A12,3\\n')`", ["`f.write('A12,3')`", "`print('A12,3')`", "`f.writeline('A12,3')`"], "write() doesn't add a newline for you, and there's no writeline()."],
+ ["Files", "What does `next(reader)` do right after `reader = csv.reader(f)`?", "Reads the header row so the loop skips it", ["Closes the file", "Jumps to the last row", "Counts the rows"], "Call it once before the loop so the header isn't treated as data."],
+ ["Files", "Why use `with open(...) as f:`?", "The file closes on its own, even if an error happens", ["It makes reading faster", "It locks the file for other users", "It's the only way to open files"], "A file you forget to close can lose data that hasn't been written yet."],
+ ["os & pathlib", "After `from pathlib import Path`, which lists every .jpg in the folder photos?", "`Path('photos').glob('*.jpg')`", ["`Path('photos').list('.jpg')`", "`os.listdir('*.jpg')`", "`Path.find('photos/*.jpg')`"], "glob matches a pattern, and rglob searches subfolders too. Stage 1's photo renamer starts here."],
+ ["os & pathlib", "What prints?\n`from pathlib import PurePosixPath as P`\n`p = P('photos/2026-12/PXL_1.jpg')`\n`print(p.name, p.stem, p.suffix)`", "PXL_1.jpg PXL_1 .jpg", ["PXL_1 PXL_1 jpg", "photos PXL_1 .jpg", "PXL_1.jpg PXL_1.jpg .jpg"], "name is the last part, stem drops the suffix, and suffix keeps the dot."],
+ ["os & pathlib", "What prints?\n`from pathlib import PurePosixPath as P`\n`print(P('rma') / '0015T129' / 'img.jpg')`", "rma/0015T129/img.jpg", ["rma0015T129img.jpg", "rma / 0015T129 / img.jpg", "TypeError"], "The / operator joins path parts."],
+ ["os & pathlib", "What prints?\n`from pathlib import PurePosixPath as P`\n`p = P('in/PXL_1.jpg')`\n`print(p.with_name('2026-12-16_RMA-1_01.jpg'))`", "in/2026-12-16_RMA-1_01.jpg", ["2026-12-16_RMA-1_01.jpg", "in/PXL_1.jpg", "in/PXL_1.jpg/2026-12-16_RMA-1_01.jpg"], "with_name swaps the file name and keeps the folder."],
+ ["os & pathlib", "What prints?\n`import os`\n`print(os.path.splitext('img.jpg'), os.path.basename('rma/img.jpg'))`", "('img', '.jpg') img.jpg", ["['img', 'jpg'] img.jpg", "('img', '.jpg') rma", "('img.jpg', '') img.jpg"], "splitext splits off the extension. basename is the last part of the path."],
+ ["os & pathlib", "Which makes the folder out/2026-12 and any missing parents, with no error if it exists?", "`Path('out/2026-12').mkdir(parents=True, exist_ok=True)`", ["`Path('out/2026-12').mkdir()`", "`os.mkdir('out/2026-12')`", "`Path.create('out/2026-12')`"], "Without parents=True, mkdir fails when out doesn't exist. Without exist_ok=True, a second run fails."],
+ ["os & pathlib", "Which moves photo.jpg into the folder done?", "`Path('photo.jpg').rename('done/photo.jpg')`", ["`Path('photo.jpg').name = 'done/photo.jpg'`", "`os.path.move('photo.jpg', 'done')`", "`Path.copy('photo.jpg', 'done')`"], "rename() moves the file. shutil.move also works across drives."],
+ ["os & pathlib", "Which checks that a file exists before you open it?", "`Path('log.csv').exists()`", ["`Path('log.csv').open()`", "`os.exists('log.csv')`", "`'log.csv' in os`"], "os.path.exists('log.csv') does the same thing."],
+ ["os & pathlib", "What does `os.getcwd()` return?", "The folder the script is running from", ["The folder the script file is saved in", "Your home folder", "The folder Python is installed in"], "Relative paths like 'photos' start from here, which trips people up when they run a script from another folder."],
+ ["Exceptions", "What prints?\n`try:`\n`    qty = int('12a')`\n`except ValueError:`\n`    qty = 0`\n`print(qty)`", "0", ["12", "12a", "ValueError"], "int('12a') fails, so the except block sets qty to 0."],
+ ["Exceptions", "What prints?\n`try:`\n`    print(10 / 0)`\n`except ZeroDivisionError:`\n`    print('div')`\n`finally:`\n`    print('end')`", "div\nend", ["div", "end", "inf\nend"], "finally always runs after try or except."],
+ ["Exceptions", "What prints?\n`try:`\n`    x = int('5')`\n`except ValueError:`\n`    print('bad')`\n`else:`\n`    print('ok', x)`", "ok 5", ["bad", "ok 5\nbad", "5"], "else runs only when the try block raised nothing."],
+ ["Exceptions", "What prints?\n`bins = {'A': 1}`\n`try:`\n`    print(bins['B'])`\n`except KeyError as e:`\n`    print('missing', e)`", "missing 'B'", ["missing B", "KeyError", "missing"], "A KeyError's message is the key with quotes around it."],
+ ["Exceptions", "What prints?\n`items = [1, 2]`\n`try:`\n`    items[5]`\n`except (IndexError, KeyError):`\n`    print('caught')`", "caught", ["IndexError", "Nothing", "None"], "A tuple of exception types catches any of them."],
+ ["Exceptions", "Which exception does `open('nope.txt')` raise when the file isn't there?", "FileNotFoundError", ["PermissionError", "ValueError", "KeyError"], "It's a kind of OSError."],
+ ["Exceptions", "Which line raises your own error when qty is negative?", "`raise ValueError('qty must be >= 0')`", ["`throw ValueError('qty must be >= 0')`", "`error ValueError`", "`return ValueError`"], "Python uses raise, not throw."],
+ ["Exceptions", "What prints?\n`def parse(s):`\n`    try:`\n`        return int(s)`\n`    except ValueError:`\n`        return None`\n`print(parse('7'), parse('x'))`", "7 None", ["7 x", "7 0", "ValueError"], "Wrapping a risky conversion in a function keeps the main loop clean."]
+],
+"drills":[
+ {"id": "bin-label", "obj": "C1", "topic": "Formatting", "title": "Bin label", "prompt": "Read a part number (one line) and a quantity (next line). Print exactly:\n`Part: <part> | Qty: <qty>`", "hint": "An f-string keeps the spacing exact: f'Part: {part} | Qty: {qty}'.", "starter": "part = input()\nqty = int(input())\n# print the label\n", "solution": "part = input()\nqty = int(input())\nprint(f'Part: {part} | Qty: {qty}')\n", "files": {}, "tests": [{"input": "0015T129\n12\n", "expected": "Part: 0015T129 | Qty: 12\n"}, {"input": "A12-77\n3\n", "expected": "Part: A12-77 | Qty: 3\n"}]},
+ {"id": "total-weight", "obj": "C1", "topic": "Data types", "title": "Shipment weight", "prompt": "Read a part count (int) and the weight of one part in pounds (float). Print the total weight with 2 decimals:\n`Total: <weight> lb`", "hint": "Format with :.2f so 9.5 prints as 9.50.", "starter": "count = int(input())\nunit = float(input())\n", "solution": "count = int(input())\nunit = float(input())\nprint(f'Total: {count * unit:.2f} lb')\n", "files": {}, "tests": [{"input": "4\n2.375\n", "expected": "Total: 9.50 lb\n"}, {"input": "12\n0.5\n", "expected": "Total: 6.00 lb\n"}]},
+ {"id": "boxes-leftover", "obj": "C1", "topic": "Operators", "title": "Full boxes and leftovers", "prompt": "Read the number of parts, then how many fit in one box. Print two lines:\n`Full boxes: <n>`\n`Leftover: <m>`", "hint": "// gives whole boxes and % gives what's left.", "starter": "parts = int(input())\nper_box = int(input())\n", "solution": "parts = int(input())\nper_box = int(input())\nprint(f'Full boxes: {parts // per_box}')\nprint(f'Leftover: {parts % per_box}')\n", "files": {}, "tests": [{"input": "27\n6\n", "expected": "Full boxes: 4\nLeftover: 3\n"}, {"input": "30\n6\n", "expected": "Full boxes: 5\nLeftover: 0\n"}]},
+ {"id": "clean-rma", "obj": "C1", "topic": "Strings", "title": "Clean up an RMA tag", "prompt": "Read a raw RMA tag. Remove spaces at both ends and make it uppercase. If it doesn't already start with `RMA-`, add that prefix. Print the result.", "hint": "strip(), then upper(), then startswith('RMA-').", "starter": "raw = input()\n", "solution": "tag = input().strip().upper()\nif not tag.startswith('RMA-'):\n    tag = 'RMA-' + tag\nprint(tag)\n", "files": {}, "tests": [{"input": "  rma-0015t129  \n", "expected": "RMA-0015T129\n"}, {"input": "0022b310\n", "expected": "RMA-0022B310\n"}]},
+ {"id": "photo-name", "obj": "C1", "topic": "Strings", "title": "Inspection photo file name", "prompt": "This is the naming rule from Stage 1 of your Python path. Read a date (YYYY-MM-DD), an RMA number and a photo number. Print the file name with the photo number padded to 2 digits:\n`<date>_RMA-<rma>_<nn>.jpg`", "hint": "{n:02d} pads 1 to 01.", "starter": "date = input()\nrma = input()\nn = int(input())\n", "solution": "date = input()\nrma = input()\nn = int(input())\nprint(f'{date}_RMA-{rma}_{n:02d}.jpg')\n", "files": {}, "tests": [{"input": "2026-12-16\n0015T129\n1\n", "expected": "2026-12-16_RMA-0015T129_01.jpg\n"}, {"input": "2026-12-17\n0022B310\n12\n", "expected": "2026-12-17_RMA-0022B310_12.jpg\n"}]},
+ {"id": "status-count", "obj": "C1", "topic": "Lists", "title": "Count inspection results", "prompt": "Read one line of space-separated results (PASS, FAIL or HOLD). Print a count for each, always in this order:\n`PASS: <n>`\n`FAIL: <n>`\n`HOLD: <n>`", "hint": "list.count() inside a loop over the three labels keeps the order fixed.", "starter": "results = input().split()\n", "solution": "results = input().split()\nfor s in ['PASS', 'FAIL', 'HOLD']:\n    print(f'{s}: {results.count(s)}')\n", "files": {}, "tests": [{"input": "PASS PASS FAIL HOLD PASS\n", "expected": "PASS: 3\nFAIL: 1\nHOLD: 1\n"}, {"input": "FAIL FAIL\n", "expected": "PASS: 0\nFAIL: 2\nHOLD: 0\n"}]},
+ {"id": "bin-lookup", "obj": "C1", "topic": "Dictionaries", "title": "Bin lookup", "prompt": "Use the `bins` dictionary in the starter code. Read a part number and print `Bin: <bin>`, or `Not stocked` if the part isn't in the dictionary.", "hint": "Check `part in bins` first, or use bins.get(part).", "starter": "bins = {'0015T129': 'A-03', '0022B310': 'B-11', 'A12-77': 'C-02'}\npart = input()\n", "solution": "bins = {'0015T129': 'A-03', '0022B310': 'B-11', 'A12-77': 'C-02'}\npart = input()\nif part in bins:\n    print(f'Bin: {bins[part]}')\nelse:\n    print('Not stocked')\n", "files": {}, "tests": [{"input": "0022B310\n", "expected": "Bin: B-11\n"}, {"input": "Z9-001\n", "expected": "Not stocked\n"}]},
+ {"id": "part-totals", "obj": "C1", "topic": "Dictionaries", "title": "Totals by part", "prompt": "Read N, then N lines of `<part> <qty>`. A part can appear more than once. Print each part's total, sorted by part number:\n`<part>: <total>`", "hint": "totals.get(part, 0) + int(qty) handles the first time a part shows up.", "starter": "n = int(input())\ntotals = {}\n", "solution": "n = int(input())\ntotals = {}\nfor _ in range(n):\n    part, qty = input().split()\n    totals[part] = totals.get(part, 0) + int(qty)\nfor part in sorted(totals):\n    print(f'{part}: {totals[part]}')\n", "files": {}, "tests": [{"input": "4\n0022B310 2\n0015T129 4\n0022B310 1\nA12-77 10\n", "expected": "0015T129: 4\n0022B310: 3\nA12-77: 10\n"}, {"input": "1\nZ9-001 3\n", "expected": "Z9-001: 3\n"}]},
+ {"id": "unique-parts", "obj": "C1", "topic": "Tuples & sets", "title": "Unique parts on a pick list", "prompt": "Read one line of part numbers separated by commas (no spaces). Print how many different parts there are, then the parts in sorted order joined by `, `:\n`Unique: <n>`\n`<p1>, <p2>, ...`", "hint": "set() drops repeats. ', '.join(sorted(...)) builds the second line.", "starter": "parts = input().split(',')\n", "solution": "parts = set(input().split(','))\nprint(f'Unique: {len(parts)}')\nprint(', '.join(sorted(parts)))\n", "files": {}, "tests": [{"input": "A12,B7,A12,C3,B7\n", "expected": "Unique: 3\nA12, B7, C3\n"}, {"input": "Z1\n", "expected": "Unique: 1\nZ1\n"}]},
+ {"id": "shelf-life", "obj": "C2", "topic": "Branching", "title": "Shelf life check", "prompt": "Read the number of days until a part's shelf life ends. Print `EXPIRED` if it's below 0, `USE FIRST` if it's 30 or less, and `OK` otherwise.", "hint": "Check the smallest range first so each elif only sees what's left.", "starter": "days = int(input())\n", "solution": "days = int(input())\nif days < 0:\n    print('EXPIRED')\nelif days <= 30:\n    print('USE FIRST')\nelse:\n    print('OK')\n", "files": {}, "tests": [{"input": "-3\n", "expected": "EXPIRED\n"}, {"input": "30\n", "expected": "USE FIRST\n"}, {"input": "31\n", "expected": "OK\n"}]},
+ {"id": "accept-reject", "obj": "C2", "topic": "Branching", "title": "Receiving decision", "prompt": "Read a quantity (int) and whether the box is damaged (`y` or `n`). Print `REJECT` if it's damaged, `SHORT` if the quantity is 0, and `ACCEPT` otherwise. Damage wins over a short count.", "hint": "Put the damaged check first because it wins.", "starter": "qty = int(input())\ndamaged = input()\n", "solution": "qty = int(input())\ndamaged = input()\nif damaged == 'y':\n    print('REJECT')\nelif qty == 0:\n    print('SHORT')\nelse:\n    print('ACCEPT')\n", "files": {}, "tests": [{"input": "5\nn\n", "expected": "ACCEPT\n"}, {"input": "0\ny\n", "expected": "REJECT\n"}, {"input": "0\nn\n", "expected": "SHORT\n"}]},
+ {"id": "reorder", "obj": "C2", "topic": "Loops", "title": "Reorder report", "prompt": "Read N, then N lines of `<part> <on_hand> <minimum>`. For each part below its minimum, print `REORDER <part> (need <minimum - on_hand>)`. Finish with `Items to reorder: <count>`.", "hint": "Unpack each line with split(), convert the two numbers, and keep a counter.", "starter": "n = int(input())\n", "solution": "n = int(input())\ncount = 0\nfor _ in range(n):\n    part, on_hand, minimum = input().split()\n    on_hand, minimum = int(on_hand), int(minimum)\n    if on_hand < minimum:\n        print(f'REORDER {part} (need {minimum - on_hand})')\n        count += 1\nprint(f'Items to reorder: {count}')\n", "files": {}, "tests": [{"input": "3\n0015T129 2 5\n0022B310 8 4\nA12-77 0 1\n", "expected": "REORDER 0015T129 (need 3)\nREORDER A12-77 (need 1)\nItems to reorder: 2\n"}, {"input": "1\nZ9-001 9 9\n", "expected": "Items to reorder: 0\n"}]},
+ {"id": "sentinel-total", "obj": "C2", "topic": "Loops", "title": "Count until -1", "prompt": "Read quantities, one per line, until you read -1 (don't count the -1). Print:\n`Lines: <how many>`\n`Total: <sum>`", "hint": "Read once before the while loop and again at the end of the loop body.", "starter": "qty = int(input())\n", "solution": "lines = 0\ntotal = 0\nqty = int(input())\nwhile qty != -1:\n    lines += 1\n    total += qty\n    qty = int(input())\nprint(f'Lines: {lines}')\nprint(f'Total: {total}')\n", "files": {}, "tests": [{"input": "12\n4\n25\n-1\n", "expected": "Lines: 3\nTotal: 41\n"}, {"input": "-1\n", "expected": "Lines: 0\nTotal: 0\n"}]},
+ {"id": "tally-chart", "obj": "C2", "topic": "Loops", "title": "Incident tally chart", "prompt": "Read N, then N lines of `<name> <count>`. Print one row per name with a `*` for each incident:\n`<name>: ***`", "hint": "'*' * 3 is '***'. A count of 0 gives an empty string.", "starter": "n = int(input())\n", "solution": "n = int(input())\nfor _ in range(n):\n    name, count = input().split()\n    print(f'{name}: ' + '*' * int(count))\n", "files": {}, "tests": [{"input": "3\nAva 3\nBo 1\nCruz 0\n", "expected": "Ava: ***\nBo: *\nCruz: \n"}, {"input": "1\nDee 5\n", "expected": "Dee: *****\n"}]},
+ {"id": "make-name-fn", "obj": "C2", "topic": "Functions", "title": "Function: make_name", "prompt": "Write `make_name(date, rma, n)` that returns the Stage 1 photo name, `<date>_RMA-<rma>_<nn>.jpg`. The starter code reads the input and prints what your function returns.", "hint": "return, don't print, inside the function. If you print there too, None or the name shows up twice.", "starter": "def make_name(date, rma, n):\n    # return the file name\n    pass\n\ndate = input()\nrma = input()\nn = int(input())\nprint(make_name(date, rma, n))\n", "solution": "def make_name(date, rma, n):\n    return f'{date}_RMA-{rma}_{n:02d}.jpg'\n\ndate = input()\nrma = input()\nn = int(input())\nprint(make_name(date, rma, n))\n", "files": {}, "tests": [{"input": "2026-12-16\n0015T129\n3\n", "expected": "2026-12-16_RMA-0015T129_03.jpg\n"}, {"input": "2026-01-02\nAB1\n10\n", "expected": "2026-01-02_RMA-AB1_10.jpg\n"}]},
+ {"id": "yield-fn", "obj": "C2", "topic": "Functions", "title": "Function: inspection yield", "prompt": "Write `yield_pct(good, total)` that returns the percent of good parts. Return 0.0 when total is 0. Read good and total, then print `Yield: <pct>%` with 1 decimal.", "hint": "Guard against dividing by zero before you divide.", "starter": "def yield_pct(good, total):\n    pass\n\ngood = int(input())\ntotal = int(input())\n", "solution": "def yield_pct(good, total):\n    if total == 0:\n        return 0.0\n    return good / total * 100\n\ngood = int(input())\ntotal = int(input())\nprint(f'Yield: {yield_pct(good, total):.1f}%')\n", "files": {}, "tests": [{"input": "19\n20\n", "expected": "Yield: 95.0%\n"}, {"input": "0\n0\n", "expected": "Yield: 0.0%\n"}, {"input": "2\n3\n", "expected": "Yield: 66.7%\n"}]},
+ {"id": "default-bin", "obj": "C2", "topic": "Functions", "title": "Function with a default", "prompt": "Write `label(part, bin='UNASSIGNED')` that returns `<part> @ <bin>`. Read a part, then a bin line that may be blank. If it's blank, call label with only the part.", "hint": "An empty string is falsy, so `if bin_:` is enough.", "starter": "def label(part, bin='UNASSIGNED'):\n    pass\n\npart = input()\nbin_ = input()\n", "solution": "def label(part, bin='UNASSIGNED'):\n    return f'{part} @ {bin}'\n\npart = input()\nbin_ = input()\nif bin_:\n    print(label(part, bin_))\nelse:\n    print(label(part))\n", "files": {}, "tests": [{"input": "0015T129\nA-03\n", "expected": "0015T129 @ A-03\n"}, {"input": "0022B310\n\n", "expected": "0022B310 @ UNASSIGNED\n"}]},
+ {"id": "ceil-boxes", "obj": "C3", "topic": "Modules", "title": "Boxes needed", "prompt": "Import math. Read the number of parts and how many fit in a box. Print how many boxes you need, counting a partly filled box:\n`Boxes needed: <n>`", "hint": "math.ceil rounds up, so 27 parts at 6 a box needs 5 boxes.", "starter": "import math\nparts = int(input())\nper_box = int(input())\n", "solution": "import math\nparts = int(input())\nper_box = int(input())\nprint(f'Boxes needed: {math.ceil(parts / per_box)}')\n", "files": {}, "tests": [{"input": "27\n6\n", "expected": "Boxes needed: 5\n"}, {"input": "30\n6\n", "expected": "Boxes needed: 5\n"}]},
+ {"id": "audit-dates", "obj": "C3", "topic": "Modules", "title": "Next audit date", "prompt": "Import datetime. Read a date (YYYY-MM-DD) and a number of days. Print the date that many days later, then its weekday name:\n`Next audit: <YYYY-MM-DD> (<Weekday>)`", "hint": "date.fromisoformat() reads the date, timedelta(days=n) moves it, and strftime('%A') gives the weekday.", "starter": "import datetime\n", "solution": "import datetime\nstart = datetime.date.fromisoformat(input())\ndays = int(input())\nnext_day = start + datetime.timedelta(days=days)\nprint(f'Next audit: {next_day.isoformat()} ({next_day.strftime(\"%A\")})')\n", "files": {}, "tests": [{"input": "2026-12-16\n30\n", "expected": "Next audit: 2027-01-15 (Friday)\n"}, {"input": "2027-02-27\n2\n", "expected": "Next audit: 2027-03-01 (Monday)\n"}]},
+ {"id": "csv-receiving", "obj": "C3", "topic": "Files", "title": "Read the receiving log", "prompt": "The file `receiving.csv` has the columns part, qty, status. Use the csv module. Print the total qty of RECEIVED rows and how many rows are on HOLD:\n`Received qty: <n>`\n`On hold: <n>`", "hint": "DictReader gives each row as a dict. Values are strings, so int(row['qty']).", "starter": "import csv\n\nwith open('receiving.csv', newline='') as f:\n    reader = csv.DictReader(f)\n", "solution": "import csv\n\nreceived = 0\nhold = 0\nwith open('receiving.csv', newline='') as f:\n    for row in csv.DictReader(f):\n        if row['status'] == 'RECEIVED':\n            received += int(row['qty'])\n        elif row['status'] == 'HOLD':\n            hold += 1\nprint(f'Received qty: {received}')\nprint(f'On hold: {hold}')\n", "files": {"receiving.csv": "part,qty,status\n0015T129,4,RECEIVED\n0022B310,2,HOLD\n0015T129,6,RECEIVED\nA12-77,10,RECEIVED\n0022B310,1,HOLD\nZ9-001,3,DAMAGED\n"}, "tests": [{"input": "", "expected": "Received qty: 20\nOn hold: 2\n"}]},
+ {"id": "csv-filter", "obj": "C3", "topic": "Files", "title": "Write a hold list CSV", "prompt": "Read `receiving.csv`. Write every HOLD row's part and qty to `hold.csv` with the header `part,qty`. Use `csv.writer(f, lineterminator='\\n')`. Then print each line of hold.csv, and finally `Wrote <n> rows`.", "hint": "Read everything first, then open hold.csv with 'w'. lineterminator='\\n' stops csv from writing \\r\\n.", "starter": "import csv\n", "solution": "import csv\n\nwith open('receiving.csv', newline='') as f:\n    rows = [r for r in csv.DictReader(f) if r['status'] == 'HOLD']\nwith open('hold.csv', 'w', newline='') as f:\n    w = csv.writer(f, lineterminator='\\n')\n    w.writerow(['part', 'qty'])\n    for r in rows:\n        w.writerow([r['part'], r['qty']])\nwith open('hold.csv') as f:\n    for line in f:\n        print(line.rstrip('\\n'))\nprint(f'Wrote {len(rows)} rows')\n", "files": {"receiving.csv": "part,qty,status\n0015T129,4,RECEIVED\n0022B310,2,HOLD\n0015T129,6,RECEIVED\nA12-77,10,RECEIVED\n0022B310,1,HOLD\nZ9-001,3,DAMAGED\n"}, "tests": [{"input": "", "expected": "part,qty\n0022B310,2\n0022B310,1\nWrote 2 rows\n"}]},
+ {"id": "photo-renamer", "obj": "C3", "topic": "os & pathlib", "title": "Photo renamer, dry run", "prompt": "This is Stage 1's practice project. The folder `photos` holds phone photos named `PXL_YYYYMMDD_HHMMSS.jpg`, plus some other files. Read an RMA number. Use pathlib. For each `.jpg` file, sorted by name, print\n`<old name> -> <YYYY-MM-DD>_RMA-<rma>_<nn>.jpg`\nnumbering from 01. Don't rename anything yet. End with `<count> photos`.", "hint": "Path('photos').glob('*.jpg') finds the files. p.stem.split('_')[1] is the YYYYMMDD part.", "starter": "from pathlib import Path\n\nrma = input()\n", "solution": "from pathlib import Path\n\nrma = input()\nphotos = sorted(Path('photos').glob('*.jpg'))\nfor i, p in enumerate(photos, start=1):\n    d = p.stem.split('_')[1]\n    date = f'{d[:4]}-{d[4:6]}-{d[6:]}'\n    print(f'{p.name} -> {date}_RMA-{rma}_{i:02d}.jpg')\nprint(f'{len(photos)} photos')\n", "files": {"photos/PXL_20261216_101500.jpg": "", "photos/PXL_20261216_101622.jpg": "", "photos/PXL_20261215_093011.jpg": "", "photos/notes.txt": "keep"}, "tests": [{"input": "0015T129\n", "expected": "PXL_20261215_093011.jpg -> 2026-12-15_RMA-0015T129_01.jpg\nPXL_20261216_101500.jpg -> 2026-12-16_RMA-0015T129_02.jpg\nPXL_20261216_101622.jpg -> 2026-12-16_RMA-0015T129_03.jpg\n3 photos\n"}]},
+ {"id": "path-parts", "obj": "C3", "topic": "os & pathlib", "title": "Pick apart a path", "prompt": "Read a file path that uses forward slashes. Use `PurePosixPath` from pathlib. Print:\n`Name: <file name>`\n`Stem: <name without extension>`\n`Suffix: <extension>`\n`Folder: <parent folder's name>`", "hint": "p.parent is the folder path. .name on it gives just the folder's name.", "starter": "from pathlib import PurePosixPath\n\np = PurePosixPath(input())\n", "solution": "from pathlib import PurePosixPath\n\np = PurePosixPath(input())\nprint(f'Name: {p.name}')\nprint(f'Stem: {p.stem}')\nprint(f'Suffix: {p.suffix}')\nprint(f'Folder: {p.parent.name}')\n", "files": {}, "tests": [{"input": "inspections/2026-12/2026-12-16_RMA-0015T129_01.jpg\n", "expected": "Name: 2026-12-16_RMA-0015T129_01.jpg\nStem: 2026-12-16_RMA-0015T129_01\nSuffix: .jpg\nFolder: 2026-12\n"}, {"input": "rma/0022B310/notes.txt\n", "expected": "Name: notes.txt\nStem: notes\nSuffix: .txt\nFolder: 0022B310\n"}]},
+ {"id": "safe-qty", "obj": "C3", "topic": "Exceptions", "title": "Skip bad quantities", "prompt": "Read N, then N lines that should each be a whole number. Use try/except to skip lines that aren't. Print:\n`Skipped: <bad lines>`\n`Total: <sum of good lines>`", "hint": "Wrap only the int() call in try, and count the ValueErrors.", "starter": "n = int(input())\n", "solution": "n = int(input())\nskipped = 0\ntotal = 0\nfor _ in range(n):\n    text = input()\n    try:\n        total += int(text)\n    except ValueError:\n        skipped += 1\nprint(f'Skipped: {skipped}')\nprint(f'Total: {total}')\n", "files": {}, "tests": [{"input": "5\n4\nx\n10\n2.5\n1\n", "expected": "Skipped: 2\nTotal: 15\n"}, {"input": "2\n3\n3\n", "expected": "Skipped: 0\nTotal: 6\n"}]},
+ {"id": "missing-file", "obj": "C3", "topic": "Exceptions", "title": "Count lines, or report a missing file", "prompt": "Read a file name. Print `Lines: <n>` with the number of lines in it, or `Missing: <name>` if it doesn't exist.", "hint": "Catch FileNotFoundError around the open().", "starter": "name = input()\n", "solution": "name = input()\ntry:\n    with open(name) as f:\n        print(f'Lines: {len(f.readlines())}')\nexcept FileNotFoundError:\n    print(f'Missing: {name}')\n", "files": {"log.txt": "PASS\nFAIL\nHOLD\n"}, "tests": [{"input": "log.txt\n", "expected": "Lines: 3\n"}, {"input": "nope.txt\n", "expected": "Missing: nope.txt\n"}]}
+]};
+/*D335-DATA-END*/</script>
 <script>
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1386,7 +1576,15 @@ COURSES.D286.bank.push(...[
   ["OOP","Which method should a class override to control how it prints?","toString()",["print()","display()","equals()"],"println(obj) calls obj.toString()."],
   ["Exceptions","What happens with `int x = 10 / 0;`?","An ArithmeticException is thrown",["x becomes 0","x becomes Infinity","It won't compile"],"Integer division by zero throws; double division gives Infinity."],
   ["Constants","Which declares a constant in standard Java style?","`final int MAX_SIZE = 100;`",["`const int maxSize = 100;`","`static MAX_SIZE = 100;`","`int final MAX_SIZE = 100;`"],"Use final plus an UPPER_SNAKE_CASE name."]]);
-COURSES.D335.res='OA: about 15 coding questions in the same format as the PA and Practice Test 2. Output must match exactly. Drill the zyBooks labs.';
+COURSES.D335.res='OA: about 15 coding questions in the same format as the PA and Practice Test 2. Output must match exactly. Pick a competency in the topic menu, then do the coding drills below the set. Stage 1 of your Python path covers the same ground.';
+COURSES.D335.bank.push(...D335X.mc);COURSES.D335.drills=D335X.drills;COURSES.D335.map=D335X.map;
+const STOCK_RE=/\b(RMA|RMAs|part|parts|bin|bins|stock|stockroom|inventory|receiving|PXL|photo|photos|qty|nut|nuts|bolt|bolts|shelf|audit)\b/i;
+const CFOCUS={D335:{mixed:{label:'Mixed (all competencies)'},c1:{label:'1. Scripts and basic concepts',t:D335X.map[0].topics},c2:{label:'2. Control flow, functions, loops',t:D335X.map[1].topics},c3:{label:'3. Modules, files, pathlib, errors',t:D335X.map[2].topics},out:{label:'What prints? (exact output)',f:q=>/^What prints\?/.test(q.s)},stock:{label:'Stockroom examples (Stage 1)',f:q=>STOCK_RE.test(q.s)}}};
+function focusMap(code){return code==='C955'?FOCUS:CFOCUS[code]||null}
+function validFocus(code,f){const M=focusMap(code);return M&&M[f]?f:'mixed'}
+function loadFocus(code){let f='mixed';try{f=localStorage.getItem(code==='C955'?'c955focus':'focus_'+code)||'mixed'}catch(e){}return validFocus(code,f)}
+function saveFocus(code,f){try{localStorage.setItem(code==='C955'?'c955focus':'focus_'+code,f)}catch(e){}}
+function fillFocus(){const fs=document.getElementById('focusSel');if(!fs)return;const M=focusMap(course)||FOCUS;if(fs.dataset.for!==course){fs.innerHTML='';Object.entries(M).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v.label;fs.appendChild(o)});fs.dataset.for=course}focus=validFocus(course,focus);if(fs.value!==focus)fs.value=focus}
 COURSES.C949.res='OA: multiple choice with tricky wording. Use zyBooks for terms plus a plain-language source (Common Sense Guide, Prof Lusby videos).';
 COURSES.D427.res='OA: mirrors the PA, with a syntax reference sheet in the exam. Practice JOINs and aggregates until they are automatic.';
 COURSES.D286.res='OA: coding questions graded on exact output. Drill the zyBooks labs and PA; practice random ranges and Scanner input.';
@@ -1595,11 +1793,11 @@ function saveCfg(){DECKCFG._u=Date.now();try{localStorage.setItem('deckCfg',JSON
 function setCfg(code,c){DECKCFG[code]=c;saveCfg()}
 const cleanQ=q=>({t:String(q.t||'Custom'),s:String(q.s||''),c:String(q.c||''),w:(Array.isArray(q.w)?q.w:[]).map(String).filter(Boolean).slice(0,3),e:String(q.e||'')});
 function getBank(code){const C=COURSES[code];if(!C||!C.bank)return[];const cfg=cfgOf(code);return C.bank.map(([t,s,c,w,e])=>{const id=hid(s),ed=cfg.edits[id];return ed?{id,...cleanQ(ed),edited:true}:{id,t,s,c,w,e}}).concat(cfg.added.filter(q=>q&&q.id).map(q=>({id:String(q.id),...cleanQ(q),custom:true})))}
-function bankSet(code){const cfg=cfgOf(code),all=getBank(code);let pool=all.filter(q=>!cfg.offQ.includes(q.id)&&!cfg.offT.includes(q.t));if(!pool.length)pool=all;return shuf(pool).slice(0,cfg.n||pool.length).map(q=>{const w=(q.w||[]).filter(x=>x&&x!==q.c),o=shuf([q.c,...w]);return{t:q.t,s:q.s,o,a:o.indexOf(q.c),e:q.e||'',bk:1}})}
+function bankSet(code){const cfg=cfgOf(code),all=getBank(code);let pool=all.filter(q=>!cfg.offQ.includes(q.id)&&!cfg.offT.includes(q.t));if(!pool.length)pool=all;const FF=code!=='C955'&&CFOCUS[code]?CFOCUS[code][focus]:null;if(FF&&(FF.t||FF.f)){const fp=pool.filter(q=>FF.t?FF.t.includes(q.t):FF.f(q));if(fp.length)pool=fp}return shuf(pool).slice(0,cfg.n||pool.length).map(q=>{const w=(q.w||[]).filter(x=>x&&x!==q.c),o=shuf([q.c,...w]);return{t:q.t,s:q.s,o,a:o.indexOf(q.c),e:q.e||'',bk:1}})}
 function c955Set(cfg){const F=FOCUS[focus],src=(F&&F.g)?F.g:[gCondProb,gCondCount,gIndep,gTwoWay,gEmpRange,gEmpPct,gMedian,gMode,gReg,gResid,gCorr,gDraw,gIneq,gBayes],n=cfg.n||15,out=[];let k=0;while(out.length<n&&k++<n*60){const q=pick(src)();if(!cfg.offT.includes(q.t))out.push(q)}return out.length?out:shuf(src.map(f=>f())).slice(0,n)}
 function setCourse(code){
   if(!COURSES[code])return;if(window.closeNav)closeNav();try{localStorage.setItem('studyCourse',code)}catch(e){}
-  if(code!==course){course=code;focus=code==='C955'?(()=>{try{return localStorage.getItem('c955focus')||'mixed'}catch(e){return 'mixed'}})():'mixed';fresh()}
+  if(code!==course){course=code;focus=loadFocus(code);fresh();drawDrills()}
   if(location.hash!=='#quiz')location.hash='#quiz';else scrollTo(0,0);
 }
 function drawSessions(gen){
@@ -1635,6 +1833,7 @@ function openEd(code){if(!COURSES[code])return;EDC=code;EDQ=null;const m=documen
 function closeEd(apply){const code=EDC;document.getElementById('deckEd').hidden=true;EDC=null;EDQ=null;if(apply&&code){if(code===course)fresh();else setCourse(code)}else{const v=document.body.dataset.view;if(v==='sessions')drawSessions();if(v==='general')drawSessions(true)}}
 let Q,state,run={start:null,end:null},lastChecked=-1,justFinished=false,focus=(()=>{try{return localStorage.getItem('c955focus')||'mixed'}catch(e){return 'mixed'}})(),course=(()=>{try{return localStorage.getItem('studyCourse')||'C955'}catch(e){return 'C955'}})();
 if(!COURSES[course])course='C955';
+focus=loadFocus(course);
 const MARK_OK='<svg class="pen-mark" viewBox="0 0 48 48" aria-hidden="true"><path class="ink good" style="--t:.1s" pathLength="1" d="M7 9 C18 7,32 6,42 6 C43 18,43 30,42 42 C30 43,18 43,7 42 C6 30,6 19,8 8"/><path class="ink good" style="--t:.45s" pathLength="1" d="M13 25 C16 28,19 32,21 35 C26 26,31 18,38 10"/></svg>';
 const MARK_NO='<svg class="pen-mark" viewBox="0 0 48 48" aria-hidden="true"><path class="ink" style="--t:.1s" pathLength="1" d="M7 9 C18 7,32 6,42 6 C43 18,43 30,42 42 C30 43,18 43,7 42 C6 30,6 19,8 8"/><path class="ink" style="--t:.45s" pathLength="1" d="M14 14 C21 21,28 28,35 35"/><path class="ink" style="--t:.65s" pathLength="1" d="M35 13 C28 20,20 27,13 34"/></svg>';
 const PEN_CIRCLE='<svg class="pen-circle" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path class="ink" style="--t:.35s" pathLength="1" vector-effect="non-scaling-stroke" d="M24 5 C80 0,178 1,195 15 C204 29,150 38,92 37 C30 36,1 30,5 18 C9 7,42 2,74 4"/></svg>';
@@ -1669,7 +1868,7 @@ const fmtD=ms=>{const s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600),m=M
 function loadHist(){try{return JSON.parse(localStorage.getItem('c955hist')||'[]')}catch(e){return[]}}
 function saveHist(h){try{localStorage.setItem('c955hist',JSON.stringify(h))}catch(e){}}
 function record(ok,N,miss){
-  const e={id:String(run.end),start:run.start,end:run.end,startISO:new Date(run.start).toISOString(),endISO:new Date(run.end).toISOString(),durationSec:Math.round((run.end-run.start)/1000),correct:ok,total:N,pct:Math.round(ok/N*100),missed:miss,results:Q.map((q,i)=>({topic:q.t,correct:state[i].pick===q.a})),qs:qLite(),focus,course,focusLabel:course==='C955'?(FOCUS[focus]||FOCUS.mixed).label:course+' '+COURSES[course].name};
+  const e={id:String(run.end),start:run.start,end:run.end,startISO:new Date(run.start).toISOString(),endISO:new Date(run.end).toISOString(),durationSec:Math.round((run.end-run.start)/1000),correct:ok,total:N,pct:Math.round(ok/N*100),missed:miss,results:Q.map((q,i)=>({topic:q.t,correct:state[i].pick===q.a})),qs:qLite(),focus,course,focusLabel:course==='C955'?(FOCUS[focus]||FOCUS.mixed).label:course+' '+COURSES[course].name+(CFOCUS[course]&&focus!=='mixed'&&CFOCUS[course][focus]?' · '+CFOCUS[course][focus].label:'')};
   const h=loadHist();justFinished=true;RV.id=e.id;RV.missedOnly=true;if(window.pingResults)pingResults();h.unshift({...e,synced:false});saveHist(h);sync();drawHist();if(window.fxBurst)fxBurst(e.pct>=80?90:45);
 }
 async function sync(){
@@ -1808,7 +2007,7 @@ function tick(){const t=document.getElementById('timer');t.classList.toggle('run
 const quiz=document.getElementById('quiz');
 function render(){
   const N=Q.length;quiz.innerHTML='';
-  {const sn=document.getElementById('setNote'),F=FOCUS[focus];if(sn)sn.textContent='Powered by Claude, over-caffeination, procrastination and self-imposed anxiety';const fs=document.getElementById('focusSel');if(fs&&fs.value!==focus)fs.value=focus;const ct=document.getElementById('courseTag');if(ct){ct.textContent=course;ct.title=(COURSES[course]||{}).name||''}const fl=document.querySelector('.bar .focus-l');if(fl)fl.hidden=course!=='C955';document.querySelectorAll('.sn-list a[data-course]').forEach(a=>a.toggleAttribute('data-active',a.dataset.course===course))}
+  {const sn=document.getElementById('setNote'),F=FOCUS[focus];if(sn)sn.textContent='Powered by Claude, over-caffeination, procrastination and self-imposed anxiety';const fs=document.getElementById('focusSel');fillFocus();const ct=document.getElementById('courseTag');if(ct){ct.textContent=course;ct.title=(COURSES[course]||{}).name||''}const fl=document.querySelector('.bar .focus-l');if(fl)fl.hidden=!focusMap(course);{const dg=document.getElementById('drGo');if(dg)dg.hidden=!(COURSES[course]&&COURSES[course].drills)}document.querySelectorAll('.sn-list a[data-course]').forEach(a=>a.toggleAttribute('data-active',a.dataset.course===course))}
   Q.forEach((q,i)=>{
     const st=state[i],c=document.createElement('article');
     c.className='q'+(st.checked?(st.pick===q.a?' right':' wrong'):'')+(i===lastChecked?' just':'');c.style.setProperty('--i',i);
@@ -1844,7 +2043,7 @@ function save(){try{localStorage.setItem('c955v2',JSON.stringify({Q,state,run,fo
 const qLite=()=>Q.map((q,i)=>({t:q.t,s:q.s,s2:q.s2||'',tbl:q.tbl?JSON.stringify(q.tbl):'',o:q.o,a:q.a,pick:state[i].pick,checked:!!state[i].checked,e:q.e,bk:!!q.bk}));
 function pushCurrent(){if(!DB||!Q)return;DB.doc('current/set').set({updated:Date.now(),start:run.start||null,end:run.end||null,course,qs:qLite()}).catch(()=>{})}
 function fresh(){Q=makeSet();state=Q.map(()=>({pick:null,checked:false}));run={start:null,end:null};tick();save();enter();render();scrollTo(0,0)}
-try{const s=JSON.parse(localStorage.getItem('c955v2')||'null');if(s&&Array.isArray(s.Q)&&s.Q.length&&s.state.length===s.Q.length){Q=s.Q;state=s.state;if(s.run)run=s.run;if(s.focus&&FOCUS[s.focus])focus=s.focus;if(s.course&&COURSES[s.course])course=s.course}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('c955v2')||'null');if(s&&Array.isArray(s.Q)&&s.Q.length&&s.state.length===s.Q.length){Q=s.Q;state=s.state;if(s.run)run=s.run;if(s.course&&COURSES[s.course])course=s.course;if(s.focus&&focusMap(course)&&focusMap(course)[s.focus])focus=s.focus}}catch(e){}
 if(!Q)fresh();else{enter();render()}
 document.getElementById('new').addEventListener('click',fresh);
 document.getElementById('editSes').addEventListener('click',()=>openEd(course));
@@ -1877,8 +2076,8 @@ document.getElementById('deckEd').addEventListener('change',ev=>{
   if(t.dataset.topic!=null){const tp=t.dataset.topic,off=cfg.offT.filter(x=>x!==tp);if(!t.checked)off.push(tp);if(off.length>=edTopics(code).length){t.checked=true;return}cfg.offT=off;setCfg(code,cfg);edDraw();return}
   if(t.dataset.q!=null){const id=t.dataset.q,off=cfg.offQ.filter(x=>x!==id);if(!t.checked)off.push(id);cfg.offQ=off;setCfg(code,cfg);edDraw()}
 });
-document.addEventListener('click',ev=>{const a=ev.target.closest('[data-course]');if(!a)return;ev.preventDefault();setCourse(a.dataset.course)});
-{const fs=document.getElementById('focusSel');Object.entries(FOCUS).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v.label;fs.appendChild(o)});fs.value=focus;fs.addEventListener('change',()=>{focus=fs.value;try{localStorage.setItem('c955focus',focus)}catch(e){}fresh()})}
+document.addEventListener('click',ev=>{const a=ev.target.closest('[data-course]');if(!a)return;ev.preventDefault();setCourse(a.dataset.course);if(a.dataset.drills)setTimeout(()=>{const d=document.getElementById('drills');if(d&&!d.hidden)d.scrollIntoView({behavior:'smooth',block:'start'})},60)});
+{const fs=document.getElementById('focusSel');fillFocus();fs.addEventListener('change',()=>{focus=validFocus(course,fs.value);saveFocus(course,focus);fresh()})}
 tick();setInterval(tick,1000);drawHist();
 document.getElementById('hist').addEventListener('click',ev=>{
   const b=ev.target.closest('.rv-btn');if(b){RV.id=b.dataset.id;drawReview(true);return}
@@ -2025,6 +2224,92 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawHist);
   try{if(localStorage.getItem('resultsPing')==='1'){if(location.hash==='#results')clearResultsPing();else{$('snTestTab').classList.add('ping');$('snRes').classList.add('ping')}}}catch(e){}
 })();
 document.getElementById('reset').addEventListener('click',()=>{state.forEach(s=>{s.pick=null;s.checked=false});run={start:null,end:null};tick();save();render();scrollTo(0,0)});
+</script>
+<script>
+/* ---- Coding drills (D335): exact-output labs that run Python in the browser with Pyodide in a Web Worker ---- */
+const PYO='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
+const PY_RUNNER=['import sys, io, os, json, shutil, traceback','_d = "/tmp/drill"','shutil.rmtree(_d, ignore_errors=True)','os.makedirs(_d)','os.chdir(_d)','for _n, _b in json.loads(__files).items():','    if os.path.dirname(_n): os.makedirs(os.path.dirname(_n), exist_ok=True)','    with open(_n, "w", newline="") as _f: _f.write(_b)','_o = io.StringIO()','_so, _si = sys.stdout, sys.stdin','sys.stdout, sys.stdin = _o, io.StringIO(__inp)','_err = ""','try:','    exec(compile(__src, "main.py", "exec"), {"__name__": "__main__"})','except SystemExit:','    pass','except BaseException:','    _t, _v, _tb = sys.exc_info()','    _err = "".join(traceback.format_exception(_t, _v, _tb.tb_next))','finally:','    sys.stdout, sys.stdin = _so, _si','    os.chdir("/")','json.dumps([_o.getvalue(), _err])'].join('\n');
+let PYW=null;
+function pyWorker(){
+  if(PYW)return PYW;
+  const src=`let ready;try{importScripts(${JSON.stringify(PYO+'pyodide.js')});ready=loadPyodide({indexURL:${JSON.stringify(PYO)}})}catch(e){ready=Promise.reject(e)}
+const RUNNER=${JSON.stringify(PY_RUNNER)};
+onmessage=async e=>{const m=e.data;let py;try{py=await ready}catch(err){postMessage({id:m.id,fatal:String(err)});return}
+if(m.type==='ping'){postMessage({id:m.id,ok:1});return}
+const res=[];for(const t of m.tests){try{py.globals.set('__src',m.code);py.globals.set('__inp',t.input);py.globals.set('__files',JSON.stringify(t.files||{}));res.push(JSON.parse(py.runPython(RUNNER)))}catch(err){res.push(['',String(err)])}}
+postMessage({id:m.id,res})}`;
+  PYW=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));return PYW;
+}
+function pyCall(msg,ms){return new Promise((res,rej)=>{let w;try{w=pyWorker()}catch(e){rej(e);return}const id=++pyCall.n;
+  const done=()=>{w.removeEventListener('message',h);w.removeEventListener('error',er);clearTimeout(t)};
+  const kill=why=>{done();try{w.terminate()}catch(e){}if(PYW===w)PYW=null;rej(new Error(why))};
+  const t=setTimeout(()=>kill('timeout'),ms);
+  const h=e=>{if(!e.data||e.data.id!==id)return;if(e.data.fatal){kill(e.data.fatal);return}done();res(e.data)};
+  const er=ev=>{ev.preventDefault&&ev.preventDefault();kill('load')};
+  w.addEventListener('message',h);w.addEventListener('error',er);w.postMessage({...msg,id})})}
+pyCall.n=0;
+const DRK='drills_v1';
+let DRS=(()=>{try{const o=JSON.parse(localStorage.getItem(DRK)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}})();
+if(!DRS.ok||typeof DRS.ok!=='object')DRS.ok={};if(!DRS.code||typeof DRS.code!=='object')DRS.code={};if(!DRS.cur||typeof DRS.cur!=='object')DRS.cur={};
+function drSave(){try{localStorage.setItem(DRK,JSON.stringify(DRS))}catch(e){}}
+const wsShow=s=>esc(s).replace(/ +(?=\n|$)/g,m=>'<span class="ws">'+'·'.repeat(m.length)+'</span>').replace(/\n/g,'<span class="ws">↵</span>\n');
+const drPre=(lab,s,ws)=>`<p class="dr-lab">${lab}</p><pre>${s===''?'<span class="ws">(nothing)</span>':ws?wsShow(s):esc(s)}</pre>`;
+function drList(){return (COURSES[course]&&COURSES[course].drills)||null}
+function drCur(X){return X.find(d=>d.id===DRS.cur[course])||X[0]}
+function drawDrills(){
+  const el=document.getElementById('drills'),X=drList(),dg=document.getElementById('drGo');if(dg)dg.hidden=!X;if(!el)return;
+  if(!X){el.hidden=true;el.innerHTML='';return}
+  el.hidden=false;const C=COURSES[course],cur=drCur(X),passed=X.filter(d=>DRS.ok[d.id]).length,map=C.map||[];
+  let h=`<h2><span class="dymo" style="font-size:15px;line-height:26px;padding:0 12px">${esc(course)} coding drills</span></h2><p class="sub">Exact-output labs like the OA. Your code runs in this browser. <b>${passed}/${X.length}</b> passed.</p>`;
+  if(map.length){h+=`<details class="dr-map"><summary>How these map to the WGU competencies and Stage 1 of your Python path</summary><table><tr><th>Competency</th><th>Stage 1 skills</th><th>Practice</th></tr>`+map.map(m=>{const nq=getBank(course).filter(q=>m.topics.includes(q.t)).length,nd=X.filter(d=>d.obj===m.id).length;return `<tr><td><b>${esc(m.id)}</b> ${esc(m.comp)}</td><td>${esc(m.stage1)}</td><td class="n">${nq} questions<br>${nd} drills</td></tr>`}).join('')+`</table></details>`}
+  h+=map.map(m=>`<p class="dr-grp">${esc(m.id)} ${esc(m.short)}</p><div class="dr-list">`+X.filter(d=>d.obj===m.id).map(d=>`<button type="button" class="dr-chip${DRS.ok[d.id]?' ok':''}" data-dr="${esc(d.id)}" aria-current="${d===cur}">${esc(d.title)}</button>`).join('')+`</div>`).join('');
+  const t0=cur.tests[0],files=Object.keys(cur.files||{});
+  h+=`<div class="dr-cur"><p class="dr-title"><span class="hl" style="--c:${topicColor(cur.topic)}">${esc(cur.topic)}</span> <b>${esc(cur.title)}</b>${DRS.ok[cur.id]?' <span class="dr-pass">✓ passed</span>':''}</p><p class="dr-prompt">${codeify(esc(cur.prompt))}</p>`;
+  if(files.length)h+=`<details><summary>Files in the folder: ${files.map(esc).join(', ')}</summary>${files.map(f=>drPre(esc(f),cur.files[f],false)).join('')}</details>`;
+  h+=(t0.input?drPre('Sample input',t0.input,false):'')+drPre('Expected output',t0.expected,true);
+  if(cur.tests.length>1)h+=`<p class="dr-note">Run &amp; check also tries ${cur.tests.length-1} more input${cur.tests.length>2?'s':''} you can't see, like zyBooks does.</p>`;
+  h+=`<textarea id="drCode" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your Python code">${esc(DRS.code[cur.id]!=null?DRS.code[cur.id]:cur.starter)}</textarea>
+<p class="dr-acts"><button type="button" class="dymo dymo-btn" id="drRun">run &amp; check</button><button type="button" class="sn-btn" id="drHint">hint</button><button type="button" class="sn-btn" id="drSol">solution</button><button type="button" class="sn-btn" id="drReset">reset code</button></p>
+<div id="drOut" aria-live="polite"></div></div>`;
+  el.innerHTML=h;
+}
+async function drRun(){
+  const X=drList();if(!X)return;const cur=drCur(X),out=document.getElementById('drOut'),btn=document.getElementById('drRun'),code=document.getElementById('drCode').value;
+  DRS.code[cur.id]=code;drSave();btn.disabled=true;
+  out.innerHTML='<p class="dr-note">Loading Python… the first run takes a few seconds.</p>';
+  try{await pyCall({type:'ping'},90000)}catch(e){btn.disabled=false;out.innerHTML='<p class="dr-bad">Couldn\'t load Python here. It needs an internet connection, and some pages block it. Run your code in IDLE or zyBooks and compare it with the expected output above.</p>';return}
+  out.innerHTML='<p class="dr-note">Running…</p>';let r;
+  try{r=await pyCall({type:'run',code,tests:cur.tests.map(t=>({input:t.input,files:cur.files||{}}))},10000)}
+  catch(e){btn.disabled=false;out.innerHTML=`<p class="dr-bad">${e.message==='timeout'?'Stopped after 10 seconds. Look for a loop that never ends, or an input() call with no input left.':'Something went wrong running Python: '+esc(e.message)}</p>`;return}
+  btn.disabled=false;let all=true;
+  const rows=cur.tests.map((t,i)=>{const [got,err]=r.res[i]||['','No result'],ok=!err&&got===t.expected;if(!ok)all=false;
+    const lab=i===0?'Sample test':'Hidden test '+i;
+    if(ok)return `<p class="dr-good">✓ ${lab} passed</p>`;
+    let h=`<p class="dr-bad">✗ ${lab}: ${err?'your code raised an error':'output differs'}</p>`;
+    if(i>0&&t.input)h+=drPre('Input',t.input,false);
+    h+=drPre('Expected output',t.expected,true)+drPre('Your output',got,true);
+    if(!err&&got.trim()===t.expected.trim())h+='<p class="dr-note">Only spaces or line breaks differ. · marks a space at the end of a line and ↵ marks a line break.</p>';
+    if(err)h+=drPre('Error',err,false);return h}).join('');
+  if(all){DRS.ok[cur.id]=true;drSave()}
+  const html=(all?`<p class="dr-good"><b>All ${cur.tests.length} tests passed.</b></p>`:'')+rows;
+  drawDrills();const o2=document.getElementById('drOut');if(o2)o2.innerHTML=html;
+}
+document.getElementById('drills').addEventListener('click',ev=>{
+  const X=drList();if(!X)return;const cur=drCur(X);
+  const chip=ev.target.closest('[data-dr]');if(chip){const ta=document.getElementById('drCode');if(ta){DRS.code[cur.id]=ta.value}DRS.cur[course]=chip.dataset.dr;drSave();drawDrills();const t=document.querySelector('#drills .dr-cur');if(t)t.scrollIntoView({block:'start',behavior:'smooth'});return}
+  if(ev.target.closest('#drRun')){drRun();return}
+  if(ev.target.closest('#drHint')){document.getElementById('drOut').innerHTML=`<p class="dr-note">Hint: ${codeify(esc(cur.hint))}</p>`;return}
+  if(ev.target.closest('#drSol')){document.getElementById('drOut').innerHTML=drPre('One solution',cur.solution,false)+'<p class="dr-note">Try typing it yourself rather than pasting. That\'s what sticks for the OA.</p>';return}
+  if(ev.target.closest('#drReset')){delete DRS.code[cur.id];drSave();drawDrills()}
+});
+document.getElementById('drills').addEventListener('input',ev=>{if(ev.target.id!=='drCode')return;const X=drList();if(!X)return;DRS.code[drCur(X).id]=ev.target.value;clearTimeout(drSave.t);drSave.t=setTimeout(drSave,400)});
+document.getElementById('drills').addEventListener('keydown',ev=>{
+  const ta=ev.target;if(ta.id!=='drCode')return;
+  if(ev.key==='Tab'&&!ev.shiftKey&&!ev.altKey&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();const s=ta.selectionStart,e=ta.selectionEnd;ta.setRangeText('    ',s,e,'end');ta.dispatchEvent(new Event('input',{bubbles:true}))}
+  else if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();drRun()}
+});
+document.getElementById('drGo').addEventListener('click',()=>{const el=document.getElementById('drills');if(el&&!el.hidden)el.scrollIntoView({behavior:'smooth',block:'start'})});
+drawDrills();
 </script>
 <script>
 (function(){
