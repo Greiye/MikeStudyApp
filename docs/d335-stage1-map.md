@@ -50,4 +50,4 @@ Totals: 125 new multiple-choice questions (175 in the D335 bank now) and 25 codi
 
 ## Checks
 
-`python3 tests/check_d335.py` runs every *What prints?* question and every drill solution against its tests (CI runs it on each pull request).
+`python3 tests/check_bank.py D335` runs every *What prints?* question and every drill solution against its tests (CI runs it on each pull request).
