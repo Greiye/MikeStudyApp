@@ -18,5 +18,7 @@ jobs:
           node-version: '22'
       - name: Inline scripts parse
         run: node tests/check_scripts.mjs
-      - name: D335 questions and drills
-        run: python tests/check_d335.py
+      - name: Spaced review
+        run: node tests/check_sr.mjs
+      - name: D335 and C949 questions and drills
+        run: python tests/check_bank.py
