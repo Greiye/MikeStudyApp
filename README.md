@@ -8,6 +8,7 @@ A single-page study app for WGU courses (C955 Applied Probability and Statistics
 - **D335 Python**: 175 practice questions you can filter by WGU competency, by *What prints?* tracing, or by stockroom examples, plus 25 exact-output coding drills that run Python in the browser. See [docs/d335-stage1-map.md](docs/d335-stage1-map.md) for how they map to the competencies and to Stage 1 of the Python learning path.
 - **C949 Data Structures and Algorithms I**: 201 practice questions on Big-O, arrays, linked lists, stacks, queues, hashing, trees, heaps, graphs, sorting, searching and recursion, filterable by WGU competency or structure, plus 25 Python drills (build a stack, hash table, BST or heap; trace sorts and binary search). See [docs/c949-map.md](docs/c949-map.md).
 - **CompTIA A+ plan**: an 18-week plan (Dec 21, 2026 to Apr 24, 2027) on the General knowledge page, with a done box for each week and a **practice** button that opens that week's questions. Two decks back it: A+ Core 1 (220-1201, 52 questions) and A+ Core 2 (220-1202, 49 questions), each filterable by plan week. Questions are original, in CompTIA style, not real exam items. Ticked weeks are saved in the browser.
+- **Interview prep**: 22 questions for IT support, systems and test technician interviews, built from Mike's own background. The right answer is the core of the answer; the explanation holds the full model answer.
 - **Spaced review**: missed questions come back on a Leitner schedule (same day, then 1, 3, 7 and 16 days) mixed into new sets, or on their own with **review due**.
 - **Teacher-style corrections**: red pen for wrong answers, green for correct, and an animated handwritten final grade.
 - **Test results**: numbered test history, charts aligned to graph paper, and a per-test review of missed questions.
@@ -31,7 +32,7 @@ tests/              checks run by CI
 node tests/check_scripts.mjs   # every inline script parses
 node tests/check_sr.mjs         # spaced review schedule
 python3 tests/check_bank.py    # D335 and C949 answers and drill solutions are right
-node tests/check_aplus.mjs      # A+ decks, plan weeks and topic menus line up
+node tests/check_aplus.mjs      # A+ decks, plan weeks, topic menus and the interview deck line up
 ```
 
 The coding drills load Pyodide from cdn.jsdelivr.net the first time you run one, so they need an internet connection.
