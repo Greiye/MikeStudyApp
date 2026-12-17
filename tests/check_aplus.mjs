@@ -1,4 +1,4 @@
-// Checks the A+ decks (APLUS1, APLUS2), their plan-week topic menus and the 18-week plan in index.html.
+// Checks the A+ decks (APLUS1, APLUS2), their plan-week topic menus, the 18-week plan and the interview deck (INTV) in index.html.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -26,12 +26,29 @@ for (const code of ['APLUS1', 'APLUS2']) {
     else if (w.includes(c)) err(`${tag} correct answer also listed as wrong`);
     if (!topics.has(t)) err(`${tag} topic ${t} is in no plan week`);
     used.add(t);
-    const n = html.split(s).length - 1;
+    const n = html.split(JSON.stringify(s).slice(1, -1)).length - 1;
     if (n !== 1) err(`${tag} stem appears ${n} times in index.html: ${s.slice(0, 60)}`);
   });
   for (const t of topics) if (!used.has(t)) err(`${code} topic ${t} has no questions`);
   for (const [k, f] of Object.entries(F)) if (k !== 'mixed' && !(f.t || []).length) err(`${code}.${k} has no topics`);
   counts.push(`${code}: ${C.bank.length} questions, ${Object.keys(F).length - 1} plan weeks`);
+}
+const mi = html.match(/\/\*INTV-START\*\/([\s\S]*?)\/\*INTV-END\*\//);
+if (!mi) err('INTV block missing');
+else {
+  const c2 = vm.createContext({ COURSES: {} });
+  vm.runInContext(mi[1], c2);
+  const B = (c2.COURSES.INTV || {}).bank || [];
+  if (!B.length || !c2.COURSES.INTV.gen) err('INTV deck missing');
+  if (!html.includes('data-course="INTV"')) err('INTV sidebar link missing');
+  B.forEach((q, i) => {
+    const [t, s, c, w, e] = q;
+    if (q.length !== 5 || ![t, s, c, e].every(x => typeof x === 'string' && x.trim())) err(`INTV[${i}] malformed`);
+    if (!Array.isArray(w) || w.length !== 3 || new Set(w).size !== 3 || w.includes(c)) err(`INTV[${i}] wrong answers`);
+    const n = html.split(JSON.stringify(s).slice(1, -1)).length - 1;
+    if (n !== 1) err(`INTV[${i}] stem appears ${n} times`);
+  });
+  counts.push(`INTV: ${B.length} questions`);
 }
 if (PLAN.length !== 18) err(`plan has ${PLAN.length} weeks`);
 PLAN.forEach((p, i) => {
