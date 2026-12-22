@@ -1,4 +1,4 @@
-// Checks the weighted sets (A+ week 1 baseline, D335 and C949 practice exams):
+// Checks the weighted sets (A+ week 1 baseline, A+ Core 2, D335 and C949 practice exams):
 // every draw has the right count per domain, no repeats, and the per-domain score adds up.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -21,7 +21,7 @@ const src = [
 const ctx = vm.createContext({ Math, JSON, String, Array, Object });
 vm.runInContext(src.replace(/^const (\w+)=/gm, 'var $1='), ctx);
 const { CFOCUS, COURSES, bankSet, mixOf, mixScores, set } = ctx.T;
-const want = { APLUS1: ['base', 30], D335: ['exam', 30], C949: ['exam', 40] };
+const want = { APLUS1: ['base', 30], APLUS2: ['exam', 30], D335: ['exam', 30], C949: ['exam', 40] };
 const out = [];
 for (const [code, [key, total]] of Object.entries(want)) {
   const F = CFOCUS[code] && CFOCUS[code][key];
