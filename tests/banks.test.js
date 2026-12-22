@@ -17,7 +17,7 @@ for (const k of banked) {
   test(`bank ${k} is well-formed`, () => {
     const bank = app.get(`COURSES['${k}'].bank`);
     const stems = new Set();
-    bank.forEach(([t, s, c, w, e], i) => {
+    bank.forEach(([t, s, c, w, e, lab], i) => {
       const where = `${k}[${i}]`;
       assert.ok(t && typeof t === 'string', `${where} topic missing`);
       assert.ok(s && typeof s === 'string', `${where} stem missing`);
@@ -26,6 +26,7 @@ for (const k of banked) {
       assert.ok(w.every(x => typeof x === 'string' && x.trim() && x !== c), `${where} wrong answer empty or equal to correct`);
       assert.equal(new Set([c, ...w]).size, w.length + 1, `${where} duplicate options`);
       assert.ok(e && typeof e === 'string', `${where} explanation missing`);
+      if (lab) assert.ok(app.get(`!!LABS['${lab}']`), `${where} unknown lab ${lab}`);
       assert.ok(!stems.has(s), `${where} duplicate stem`);
       stems.add(s);
     });

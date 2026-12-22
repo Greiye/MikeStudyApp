@@ -1,6 +1,6 @@
 # Mike's Study App
 
-A single-page study app, styled as a hand-made notebook. It covers WGU courses (C955, D335, C949, D427, D280, D326, D279, D479, D286), general knowledge, languages, LLM prompt engineering, and Claude commands.
+A single-page study app, styled as a hand-made notebook. It covers WGU courses (C955, D335, C949, D427, D280, D326, D279, D479, D286), general knowledge, hands-on circuit and code labs, languages, LLM prompt engineering, and Claude commands.
 
 ## Features
 
@@ -10,6 +10,7 @@ A single-page study app, styled as a hand-made notebook. It covers WGU courses (
 - **Test results**: numbered test history, charts aligned to graph paper, and a per-test review of questions.
   - **Missed only / show all** toggles the review.
   - **Practice missed** starts a new set made only from that test's missed questions.
+- **Hands-on labs**: 12 builds in **Circuit and code lab**, also mixed into the electrical (6 wiring) and embedded (6 code) decks. Join terminals to wire lamps, switches and an LED, or write Arduino-style code for a bulb and switch. A simulation checks them, so any working answer counts.
 - **Session editor** (edit on any session): set questions per set, instant or button checking, topic filters, and per-question include/exclude, edit, or add for banked decks.
 - **General knowledge, languages, prompt engineering, Claude commands**: extra decks outside the curriculum, with scores saved to Test results.
 - **Degree progress**: a term-by-term tracker for the B.S. Software Engineering plan. Click a course's circle to mark it planned, in progress, or passed.
@@ -29,7 +30,7 @@ Open `index.html` in a browser, or host the folder as a static site (for example
 ```
 index.html          the whole app (HTML, CSS, JS)
 bg/classroom.png    background image for the "classroom" style
-tests/              automated checks (question banks, generators, backup, practice mode)
+tests/              automated checks (question banks, generators, labs, backup, practice mode)
 ```
 
 ## Tests
@@ -41,6 +42,15 @@ npm test
 ```
 
 The tests load the app's script into a Node VM with a DOM stub. They check that every bank question is well-formed, that generated and bank sets have valid answers, and that practice-missed and backup import behave as expected.
+
+## Adding a lab
+
+A lab question is a bank row with a sixth field naming an entry in `LABS`:
+
+- `kind:'wire'` lists `parts` with positions, a solution `sol`, and a `check`. `labTable(s => s.S1 && s.S2)` tests every switch combination.
+- `kind:'code'` lists inputs `in`, starting code `start`, `sol`, and a `check`. The code runs in a small built-in interpreter that supports variables, `if`/`else`, functions without parameters, `pinMode`, `digitalRead`, `digitalWrite` and `millis`.
+
+`npm test` confirms that each solution passes and each starting point fails.
 
 ## Data storage
 

@@ -7,7 +7,7 @@ const vm = require('vm');
 function stub() {
   const fn = function () {};
   const p = new Proxy(fn, {
-    get: (t, k) => (k === 'then' ? undefined : k === Symbol.toPrimitive ? () => '' : p),
+    get: (t, k) => (k === 'then' ? undefined : k === 'fonts' ? undefined : k === Symbol.toPrimitive ? () => '' : p),
     set: () => true,
     apply: () => p,
     construct: () => p,
@@ -33,7 +33,7 @@ function loadApp() {
   ctx.window = ctx;
   ctx.document = stub();
   vm.createContext(ctx);
-  try { vm.runInContext(script, ctx); } catch (e) { /* DOM-only failures after data is defined are tolerated */ }
+  vm.runInContext(script, ctx);
   return {
     get: expr => vm.runInContext(expr, ctx),
     run: code => vm.runInContext(code, ctx),

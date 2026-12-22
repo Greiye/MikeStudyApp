@@ -48,3 +48,11 @@ test('backup import rejects files that are not study app backups', async () => {
   await app.run(`backupImport({text:async()=>'{"hello":1}'})`);
   assert.equal(app.get('globalThis.__note'), 'That file is not a Study App backup.');
 });
+
+test('practice missed escapes HTML from an imported backup', () => {
+  const app = loadApp();
+  const t = sample('7', 'C955', [0]);
+  t.qs[0].s = '<img src=x onerror=alert(1)> <code>P(A)</code>';
+  app.run(`HROWS={'7':${JSON.stringify(t)}}; practiceMissed('7')`);
+  assert.equal(app.get('QH(Q[0],Q[0].s)'), '&lt;img src=x onerror=alert(1)&gt; <code>P(A)</code>');
+});
