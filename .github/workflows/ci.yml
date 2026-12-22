@@ -24,3 +24,5 @@ jobs:
         run: python tests/check_bank.py
       - name: A+ decks and study plan
         run: node tests/check_aplus.mjs
+      - name: Weighted baseline and practice exams
+        run: node tests/check_exams.mjs
