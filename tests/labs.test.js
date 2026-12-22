@@ -72,5 +72,55 @@ test('a lab keeps its id and work through save and practice missed', () => {
   a.run(`course='LAB';Q=bankSet('LAB');state=Q.map(()=>({pick:1,checked:true,lab:'w'}));HROWS={'9':{id:'9',course:'LAB',qs:qLite()}}`);
   assert.equal(a.get(`HROWS['9'].qs.every(q=>q.lab&&q.work==='w')`), true);
   a.run(`practiceMissed('9')`);
-  assert.equal(a.get('Q.length===12&&Q.every(q=>LABS[q.lab])'), true);
+  assert.equal(a.get('Q.length===15&&Q.every(q=>LABS[q.lab])'), true);
+});
+
+const read = (id, st) => app.get(`labMeter(LABS.${id}, labMState(LABS.${id}, ${JSON.stringify(st)})).text`);
+
+test('meter readings match hand calculations', () => {
+  assert.equal(read('m_volt', 'dial=V;red=B+;blk=B-;S1=1'), '9.00 V');
+  assert.equal(read('m_volt', 'dial=V;red=L2b;blk=L2a;S1=1'), '4.50 V');
+  assert.equal(read('m_volt', 'dial=V;red=L2a;blk=L2b;S1=1'), '-4.50 V');
+  assert.equal(read('m_amp', 'dial=A;red=J1b;blk=J1a;S1=1;J1=0'), '300 mA');
+  assert.equal(read('m_amp', 'dial=A;red=B+;blk=B-;S1=1;J1=1'), 'FUSE');
+  assert.equal(read('m_branch', 'dial=A;red=S1a;blk=S1b;S1=0;J1=1;J2=1'), '400 mA');
+  assert.equal(read('m_ohm', 'dial=R;red=R1a;blk=R1b;S1=0;J1=1'), '194 Ω');
+  assert.equal(read('m_ohm', 'dial=R;red=R1a;blk=R1b;S1=0;J1=0'), '330 Ω');
+  assert.equal(read('m_ohm', 'dial=R;red=R1a;blk=R1b;S1=1;J1=0'), 'ERR');
+  assert.equal(read('m_ohm', 'dial=R;red=S1a;blk=S1b;S1=0;J1=0'), 'ERR');
+  assert.equal(read('m_amp', 'dial=R;red=J1a;blk=J1b;S1=0;J1=0'), 'OL');
+});
+
+test('fault labs can be solved by measuring', () => {
+  const at = (id, p) => read(id, `dial=V;red=${p};blk=B-;S1=1`);
+  assert.deepEqual(['F1b', 'S1b', 'L1b', 'L1a', 'C1b', 'C1a'].map(p => at('m_open', p)), ['9.00 V', '9.00 V', '9.00 V', '9.00 V', '9.00 V', '0.00 V']);
+  assert.equal(read('m_drop', 'dial=V;red=S1a;blk=S1b;S1=1'), '4.50 V');
+  assert.equal(read('m_drop', 'dial=V;red=F1a;blk=F1b;S1=1'), '0.00 V');
+});
+
+test('meter mistakes are caught', () => {
+  assert.match(grade('m_volt', 'dial=V;red=L2a;blk=L2b;S1=1'), /swapped/);
+  assert.match(grade('m_volt', 'dial=A;red=L2b;blk=L2a;S1=1'), /needs V/);
+  assert.match(grade('m_volt', 'dial=V;red=L2b;blk=L2a;S1=0'), /S1 is open/);
+  assert.match(grade('m_amp', 'dial=A;red=J1b;blk=J1a;S1=1;J1=1'), /still in/);
+  assert.match(grade('m_amp', 'dial=A;red=L1a;blk=L1b;S1=1;J1=1'), /fuse blew/);
+  assert.match(grade('m_branch', 'dial=A;red=J1a;blk=J1b;S1=1;J1=0;J2=1'), /lamp branch/);
+  assert.match(grade('m_ohm', 'dial=R;red=R1a;blk=R1b;S1=1;J1=0'), /live circuit/);
+  assert.match(grade('m_ohm', 'dial=R;red=R1a;blk=R1b;S1=0;J1=1'), /parallel/);
+  assert.match(grade('m_open', 'ans=F1;S1=1'), /not F1/);
+  assert.notEqual(grade('m_open', 'red=<img>;ans=<b>;constructor=1'), '');
+});
+
+test('logic mistakes are caught and other correct wirings pass', () => {
+  assert.match(grade('g_nor', 'Ao~Bo'), /fight/);
+  assert.match(grade('g_nor', 'Ao~G1a,G1o~G2a,G2o~Qi'), /no value/);
+  assert.match(grade('g_nor', 'Ao~G1a,Bo~G1b,G1o~Qi'), /With A=0, B=0, Q is 0/);
+  assert.match(grade('g_nand', 'G1o~G2a,G2o~G1a,Ao~G1b,Bo~G2b,G2o~Qi'), /no value/);
+  assert.equal(grade('g_half', 'Bo~G1a,Ao~G1b,Bo~G2a,Ao~G2b,G1o~SUMi,G2o~CARRYi'), '');
+});
+
+test('every part draws exactly its own terminals, inside the board', () => {
+  const bad = app.get(`Object.entries(LABS).flatMap(([id,l])=>(l.parts||[]).filter(q=>{const p=labPos(q);
+    return Object.keys(p).sort().join()!==labTerms(q).slice().sort().join()||Object.values(p).some(([x,y])=>x<8||x>472||y<8||y>272)}).map(q=>id+':'+q.id)).join()`);
+  assert.equal(bad, '');
 });

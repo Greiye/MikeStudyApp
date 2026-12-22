@@ -10,7 +10,11 @@ A single-page study app, styled as a hand-made notebook. It covers WGU courses (
 - **Test results**: numbered test history, charts aligned to graph paper, and a per-test review of questions.
   - **Missed only / show all** toggles the review.
   - **Practice missed** starts a new set made only from that test's missed questions.
-- **Hands-on labs**: 12 builds in **Circuit and code lab**, also mixed into the electrical (6 wiring) and embedded (6 code) decks. Join terminals to wire lamps, switches and an LED, or write Arduino-style code for a bulb and switch. A simulation checks them, so any working answer counts.
+- **Hands-on labs**: 24 builds in **Circuit and code lab**. The wiring and multimeter labs are also in the electrical deck, and the code and logic labs in the embedded deck. A simulation checks them, so any working answer counts.
+  - **Wiring**: join lamps, switches and an LED.
+  - **Multimeter**: set the dial, place the probes, pull links to measure current, and find faults.
+  - **Logic gates**: wire AND, OR, NOT, NAND and XOR gates.
+  - **Code**: write Arduino-style code for a bulb and switch.
 - **Session editor** (edit on any session): set questions per set, instant or button checking, topic filters, and per-question include/exclude, edit, or add for banked decks.
 - **General knowledge, languages, prompt engineering, Claude commands**: extra decks outside the curriculum, with scores saved to Test results.
 - **Degree progress**: a term-by-term tracker for the B.S. Software Engineering plan. Click a course's circle to mark it planned, in progress, or passed.
@@ -48,6 +52,8 @@ The tests load the app's script into a Node VM with a DOM stub. They check that 
 A lab question is a bank row with a sixth field naming an entry in `LABS`:
 
 - `kind:'wire'` lists `parts` with positions, a solution `sol`, and a `check`. `labTable(s => s.S1 && s.S2)` tests every switch combination.
+- `kind:'wire'` with `gate:1` uses inputs, outputs and gates. `labTruth(s => ({Q: s.A && s.B}))` tests the whole truth table.
+- `kind:'meter'` has fixed `wires` (and `art`, the path that draws them), a starting state `start`, optional `fault` resistances and `ask` answers, and a `check` that gets the settings and the reading.
 - `kind:'code'` lists inputs `in`, starting code `start`, `sol`, and a `check`. The code runs in a small built-in interpreter that supports variables, `if`/`else`, functions without parameters, `pinMode`, `digitalRead`, `digitalWrite` and `millis`.
 
 `npm test` confirms that each solution passes and each starting point fails.

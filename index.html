@@ -420,6 +420,10 @@ body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view
 .lb-tg:hover .lb-t{fill:#f7c477}.lb-tg.sel .lb-t{fill:#e9a447;stroke-width:4}
 .lb-tg:focus-visible .lb-t,.lb-sw:focus-visible .lb-ln,.lb-w:focus-visible path:first-child{stroke:#1c4f91;stroke-width:5}
 .lb-w:hover path:first-child{stroke-dasharray:7 7}
+.lb rect.lb-ln[fill=none]{fill:none}
+.lb-meter{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px}
+.lb-lcd{font:700 24px/44px var(--mono);min-width:120px;text-align:right;padding:0 12px;background:#c5d1b4;color:#1c2416;border:3px solid #2b1f14;border-radius:5px}
+.lb-ask{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-weight:700}
 .lb-code{display:flex;gap:14px;flex-wrap:wrap}
 .lb-ed{flex:1 1 300px;min-width:0;box-sizing:border-box;font:14px/1.5 var(--mono);background:#1e1f22;color:#f1e9d8;border:0;border-radius:3px;padding:12px;resize:vertical;white-space:pre;overflow:auto;tab-size:2}
 @media(max-width:600px){.lb-ed{font-size:16px}.lb-scroll,.lb-code{margin:0 -14px 0 -42px}.lb-scroll{background:#fdfaf1}}
@@ -462,8 +466,8 @@ body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view
     <p class="sn-h">General knowledge</p>
     <ul class="sn-list">
       <li><a href="#quiz" data-course="KETO">Keto basics<small>16 questions</small></a></li>
-      <li><a href="#quiz" data-course="ELEC">Reading electrical diagrams<small>29 questions, 6 to wire</small></a></li>
-      <li><a href="#quiz" data-course="LAB">Circuit and code lab<small>12 hands-on builds</small></a></li>
+      <li><a href="#quiz" data-course="ELEC">Reading electrical diagrams<small>35 questions, 12 hands-on</small></a></li>
+      <li><a href="#quiz" data-course="LAB">Circuit and code lab<small>24 hands-on builds</small></a></li>
       <li><a href="#quiz" data-course="TEST">Software testing<small>career skills</small></a></li>
       <li><a href="#quiz" data-course="AIEV">AI tools and evals<small>career skills</small></a></li>
       <li><a href="#quiz" data-course="CICD">CI/CD and cloud<small>career skills</small></a></li>
@@ -471,7 +475,7 @@ body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view
       <li><a href="#quiz" data-course="ITSUP">IT support technician<small>career skills</small></a></li>
       <li><a href="#quiz" data-course="COMPTIA">CompTIA exam prep<small>A+, Network+, Security+</small></a></li>
       <li><a href="#quiz" data-course="GAME">Game dev math and engines<small>interest, 20 questions</small></a></li>
-      <li><a href="#quiz" data-course="EMBED">Embedded and CAN bus<small>interest, 26 questions, 6 to code</small></a></li>
+      <li><a href="#quiz" data-course="EMBED">Embedded and CAN bus<small>interest, 32 questions, 12 hands-on</small></a></li>
       <li><a href="#quiz" data-course="TRADE">Trading and backtesting<small>interest, 16 questions</small></a></li>
       <li><a href="#quiz" data-course="ROBO">Robotics and 3D printing<small>interest, 16 questions</small></a></li>
       <li><a href="#quiz" data-course="BACKEND">Backend web dev<small>interest, 16 questions</small></a></li>
@@ -1778,7 +1782,7 @@ function labSim(lab,src){
   return{set(id,v){closed[id]=!!v},run(ms){for(let i=0;i<ms;i+=10){t+=10;m.loop()}},on:()=>mode[BULB]===1&&!!pins[BULB],isOut:()=>mode[BULB]===1,now:()=>t};
 }
 // Circuit solver: merge nodes joined by wires and closed switches, then nodal analysis with a 9 V battery.
-const labTerms=q=>q.k==='bat'?['+','-']:q.k==='spdt'?['c','x','y']:q.k==='led'?['a','k']:['a','b'];
+const labTerms=q=>q.k==='bat'?['+','-']:q.k==='spdt'?['c','x','y']:q.k==='led'?['a','k']:q.k==='in'?['o']:q.k==='out'?['i']:q.k==='not'?['a','o']:GATES[q.k]?['a','b','o']:['a','b'];
 const labWires=(lab,s)=>{const ok=new Set(lab.parts.flatMap(q=>labTerms(q).map(t=>q.id+t)));return[...new Set(String(s||'').split(','))].map(w=>w.split('~')).filter(w=>w.length===2&&w[0]!==w[1]&&ok.has(w[0])&&ok.has(w[1]))};
 function labSolve(lab,wires,sw){
   const up={},f=x=>up[x]===undefined||up[x]===x?x:(up[x]=f(up[x])),join=(a,b)=>{up[f(a)]=f(b)};
@@ -1840,10 +1844,93 @@ const LABS={
     sol:'unsigned long pressedAt = 0;\nbool lightOn = false;\n\n'+PIN_START('  pinMode(BUTTON, INPUT);\n','').replace('  // \n','  if (digitalRead(BUTTON)) {\n    pressedAt = millis();\n    lightOn = true;\n  }\n  if (lightOn && millis() - pressedAt >= 3000) {\n    lightOn = false;\n  }\n  digitalWrite(BULB, lightOn);\n'),
     check:labSteps([[{},200,0,'Before any press'],[{BUTTON:1},50,1,'Right after a press'],[{BUTTON:0},2500,1,'2.5 seconds after a press'],[{},900,0,'3.4 seconds after a press'],[{BUTTON:1},50,1,'On a second press'],[{BUTTON:0},3400,0,'3.4 seconds after the second press']])},
 };
+// Logic gates share the wiring board. Values are 0, 1 or undefined (not driven); feedback loops settle as undefined.
+const GATES={and:(a,b)=>a&b,or:(a,b)=>a|b,nand:(a,b)=>1-(a&b),xor:(a,b)=>a^b,not:a=>1-a};
+function labLogic(lab,wires,sw){
+  const up={},f=x=>up[x]===undefined||up[x]===x?x:(up[x]=f(up[x]));wires.forEach(([a,b])=>{up[f(a)]=f(b)});
+  const src={},out={conflict:false,val:{}},net={};
+  lab.parts.forEach(q=>{if(q.k==='out')return;const n=f(q.id+'o');if(src[n])out.conflict=true;src[n]=q.id;if(q.k==='in')net[n]=sw[q.id]?1:0});
+  if(!out.conflict)for(let i=0;i<=lab.parts.length;i++)lab.parts.forEach(q=>{const g=GATES[q.k];if(!g)return;const v=labTerms(q).filter(t=>t!=='o').map(t=>net[f(q.id+t)]);if(v.every(x=>x!==undefined))net[f(q.id+'o')]=g(...v)});
+  lab.parts.forEach(q=>{if(q.k==='out')out.val[q.id]=out.conflict?undefined:net[f(q.id+'i')]});
+  return out;
+}
+const labTruth=want=>(lab,wires)=>{const I=lab.parts.filter(q=>q.k==='in').map(q=>q.id);
+  for(let n=0;n<1<<I.length;n++){const sw={};I.forEach((s,i)=>{sw[s]=n>>i&1});const r=labLogic(lab,wires,sw),w=want(sw);
+    if(r.conflict)return'Two outputs are joined together, so they fight each other. Each wire needs exactly one source.';
+    for(const id in r.val){if(r.val[id]===undefined)return`${id} has no value. Check for an unconnected gate input, or a loop.`;if(r.val[id]!==+!!w[id])return`With ${I.map(s=>`${s}=${sw[s]}`).join(', ')}, ${id} is ${r.val[id]}. It should be ${+!!w[id]}.`}}
+  return''};
+// Multimeter: the circuit is fixed (lab.wires); the learner sets the dial, probes, switches and links.
+const labMState=(lab,s)=>{const T=new Set(lab.parts.flatMap(q=>labTerms(q).map(t=>q.id+t))),st={dial:'off',red:'',blk:'',ans:'',sw:{}};
+  String(s||'').split(';').forEach(kv=>{const i=kv.indexOf('='),k=kv.slice(0,i),v=kv.slice(i+1);if(k==='dial'&&/^[VAR]$/.test(v))st.dial=v;else if((k==='red'||k==='blk')&&T.has(v))st[k]=v;else if(k==='ans'&&lab.ask&&lab.ask.includes(v))st.ans=v;else if(lab.parts.some(q=>q.id===k&&(q.k==='sw'||q.k==='link')))st.sw[k]=v==='1'});return st};
+const labMText=st=>[`dial=${st.dial}`,`red=${st.red}`,`blk=${st.blk}`,...Object.entries(st.sw).map(([k,v])=>`${k}=${v?1:0}`),`ans=${st.ans}`].join(';');
+function labNodal(nodes,R,fix,inj){
+  const ids=nodes.filter(n=>!(n in fix)),n=ids.length,V={...fix},M=ids.map((x,i)=>{const r=Array(n+1).fill(0);r[i]=1e-9;r[n]=inj[x]||0;return r});
+  R.forEach(([a,b,ohm])=>{if(a!==b)[[a,b],[b,a]].forEach(([u,v])=>{const i=ids.indexOf(u);if(i<0)return;M[i][i]+=1/ohm;const j=ids.indexOf(v);if(j<0)M[i][n]+=fix[v]/ohm;else M[i][j]-=1/ohm})});
+  for(let i=0;i<n;i++){let b=i;for(let r=i;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[b][i]))b=r;[M[i],M[b]]=[M[b],M[i]];for(let r=0;r<n;r++)if(r!==i){const k=M[r][i]/M[i][i];for(let c=i;c<=n;c++)M[r][c]-=k*M[i][c]}}
+  ids.forEach((x,i)=>{V[x]=M[i][n]/M[i][i]});return V;
+}
+function labMeter(lab,st){
+  const up={},f=x=>up[x]===undefined||up[x]===x?x:(up[x]=f(up[x]));labWires(lab,lab.wires).forEach(([a,b])=>{up[f(a)]=f(b)});
+  const nodes=[...new Set(lab.parts.flatMap(q=>labTerms(q).map(t=>f(q.id+t))))],P=f('B+'),N=f('B-'),bad=lab.fault||{},R=[];
+  lab.parts.forEach(q=>{if(q.k==='bat'||((q.k==='sw'||q.k==='link')&&!st.sw[q.id]))return;R.push([f(q.id+'a'),f(q.id+'b'),q.k==='lamp'?30:q.k==='res'?q.r:bad[q.id]||.01])});
+  const fix={[P]:9,[N]:0},base=labNodal(nodes,R,fix,{}),o={read:null,text:st.dial==='off'?'OFF':'– – –',lamp:{},live:false,blown:false,open:false};let V=base;
+  const r=st.red&&f(st.red),b=st.blk&&f(st.blk);
+  if(st.dial!=='off'&&r&&b){
+    if(st.dial==='V'){V=labNodal(nodes,[...R,[r,b,1e7]],fix,{});o.read=V[r]-V[b];o.text=(Math.abs(o.read)<.005?0:o.read).toFixed(2)+' V'}
+    if(st.dial==='A'){const W=labNodal(nodes,[...R,[r,b,.01]],fix,{});o.read=(W[r]-W[b])/.01;if(Math.abs(o.read)>10){o.blown=true;o.text='FUSE'}else{V=W;o.text=Math.round(o.read*1000)+' mA'}}
+    if(st.dial==='R'){o.live=Math.abs(base[r]-base[b])>.01;if(o.live)o.text='ERR';else{const W=labNodal(nodes,[...R,[P,N,.01]],{[N]:0},r===b?{}:{[r]:(r===N?0:.001),[b]:(b===N?0:-.001)});o.read=(W[r]-W[b])/.001;o.open=o.read>1e6;o.text=o.open?'OL':(o.read<.5?'0':Math.round(o.read))+' Ω'}}
+  }
+  lab.parts.forEach(q=>{if(q.k==='lamp')o.lamp[q.id]=Math.abs(V[f(q.id+'a')]-V[f(q.id+'b')])/9});
+  o.same=(x,y)=>(r===f(x)&&b===f(y))||(r===f(y)&&b===f(x));return o;
+}
+// Shared checks: right dial, probes placed, nothing blown. Then `then(st,m)` returns what is still wrong, or ''.
+const labProbe=(dial,then)=>(st,m)=>{if(m.blown)return'The meter fuse blew. On A the meter is almost a plain wire, so across a source or load it is a short circuit.';
+  if(st.dial!==dial)return`The dial is on ${{off:'off',V:'V',A:'A',R:'Ω'}[st.dial]}. This job needs ${{V:'V',A:'A',R:'Ω'}[dial]}.`;if(!st.red||!st.blk)return'Both probes have to touch the circuit.';
+  if(m.live)return'The circuit is still powered between the probes. Never measure resistance on a live circuit.';return then(st,m)};
+const labAsk=(ans,why)=>st=>!st.ans?'You did not pick a part.':st.ans===ans?'':`It is not ${st.ans}. ${why}`;
+const near=(x,y)=>Math.abs(Math.abs(x)-y)<y*.02;
+const LOOP='M60 90V50H122M218 50H282M378 50V230M282 230H218M122 230H60V190',LOOP3='M60 90V50H122M218 50H282M378 50V230M282 230H60V190';
+const loop4=(a,b,c,d)=>`B+~${a}a,${a}b~${b}a,${b}b~${c}b,${c}a~${d}b,${d}a~B-`,loop3=(a,b,c)=>`B+~${a}a,${a}b~${b}a,${b}b~${c}b,${c}a~B-`;
+Object.assign(LABS,{
+  m_volt:{kind:'meter',art:LOOP3,wires:loop3('S1','L1','L2'),parts:[BAT,{k:'sw',id:'S1',x:170,y:50},{k:'lamp',id:'L1',x:330,y:50},{k:'lamp',id:'L2',x:330,y:230}],start:'S1=0',sol:'dial=V;red=L2b;blk=L2a;S1=1',
+    check:labProbe('V',(st,m)=>!m.same('L2a','L2b')?'The probes are not across L2. Put one on each side of it.':!st.sw.S1?'S1 is open, so there is no voltage across L2 to measure.':m.read<0?'The reading is negative, so the probes are swapped. Red goes on the side nearer battery +.':'')},
+  m_amp:{kind:'meter',art:LOOP3,wires:loop3('S1','L1','J1'),parts:[BAT,{k:'sw',id:'S1',x:170,y:50},{k:'lamp',id:'L1',x:330,y:50},{k:'link',id:'J1',x:330,y:230}],start:'S1=1;J1=1',sol:'dial=A;red=J1b;blk=J1a;S1=1;J1=0',
+    check:labProbe('A',(st,m)=>near(m.read,.3)?'':st.sw.J1&&m.same('J1a','J1b')?'J1 is still in, so the current splits between it and the meter. Pull J1 out so all of it goes through the meter.':'The meter does not carry the full lamp current. Open the loop, then bridge the gap with the probes.')},
+  m_branch:{kind:'meter',art:'M60 90V50H102M198 50H232M328 50H352M215 50V150H232M328 150H352M448 50V235H60V190',wires:'B+~S1a,S1b~J1a,S1b~J2a,J1b~L1a,J2b~R1a,L1b~B-,R1b~B-',parts:[BAT,{k:'sw',id:'S1',x:150,y:50},{k:'link',id:'J1',x:280,y:50},{k:'lamp',id:'L1',x:400,y:50},{k:'link',id:'J2',x:280,y:150},{k:'res',id:'R1',x:400,y:150,r:90}],start:'S1=1;J1=1;J2=1',sol:'dial=A;red=J2a;blk=J2b;S1=1;J1=1;J2=0',
+    check:labProbe('A',(st,m)=>near(m.read,.1)?'':near(m.read,.3)?'That is the lamp branch. R1 is on the lower branch.':near(m.read,.4)?'That is the total for both branches. Break only the R1 branch.':'The meter does not carry the full R1 current. Pull the link in that branch and bridge its gap.')},
+  m_ohm:{kind:'meter',art:'M60 90V50H122M218 50H282M378 50H420V235H368M288 150H420M192 150H100M272 235H228M132 235H100V150M100 190H60',wires:'B+~S1a,S1b~L1a,L1b~R1b,L1b~R2b,R2a~J1b,J1a~B-,R1a~B-',parts:[BAT,{k:'sw',id:'S1',x:170,y:50},{k:'lamp',id:'L1',x:330,y:50},{k:'res',id:'R1',x:240,y:150,r:330,hide:1},{k:'link',id:'J1',x:180,y:235},{k:'res',id:'R2',x:320,y:235,r:470}],start:'S1=1;J1=1',sol:'dial=R;red=R1b;blk=R1a;S1=0;J1=0',
+    check:labProbe('R',(st,m)=>!m.same('R1a','R1b')?'The probes are not across R1.':near(m.read,330)?'':'R2 is still in parallel with R1, so the reading is too low. Pull J1 to isolate R1.')},
+  m_open:{kind:'meter',art:LOOP,wires:loop4('F1','S1','L1','C1'),parts:[BAT,{k:'fuse',id:'F1',x:170,y:50},{k:'sw',id:'S1',x:330,y:50},{k:'lamp',id:'L1',x:330,y:230},{k:'con',id:'C1',x:170,y:230}],fault:{C1:1e9},ask:['F1','S1','L1','C1'],start:'dial=V;blk=B-;S1=1',sol:'dial=V;red=C1b;blk=C1a;S1=1;ans=C1',
+    check:labAsk('C1','Keep black on battery − and walk red around the loop with S1 closed. The open part has 9 V on one side and 0 V on the other.')},
+  m_drop:{kind:'meter',art:LOOP,wires:loop4('F1','S1','L1','C1'),parts:[BAT,{k:'fuse',id:'F1',x:170,y:50},{k:'sw',id:'S1',x:330,y:50},{k:'lamp',id:'L1',x:330,y:230},{k:'con',id:'C1',x:170,y:230}],fault:{S1:30},ask:['F1','S1','L1','C1'],start:'S1=1',sol:'dial=V;red=S1a;blk=S1b;S1=1;ans=S1',
+    check:labAsk('S1','With S1 closed, measure the voltage across each part. Good fuses, switches and connectors drop almost 0 V.')},
+  g_belt:{kind:'wire',gate:1,parts:[{k:'in',id:'KEY',x:50,y:70},{k:'in',id:'BELT',x:50,y:205},{k:'not',id:'G1',x:170,y:205},{k:'and',id:'G2',x:300,y:130},{k:'out',id:'CHIME',x:430,y:130}],sol:'KEYo~G2a,BELTo~G1a,G1o~G2b,G2o~CHIMEi',check:labTruth(s=>({CHIME:s.KEY&&!s.BELT}))},
+  g_nor:{kind:'wire',gate:1,parts:[{k:'in',id:'A',x:50,y:80},{k:'in',id:'B',x:50,y:200},{k:'or',id:'G1',x:185,y:140},{k:'not',id:'G2',x:310,y:140},{k:'out',id:'Q',x:430,y:140}],sol:'Ao~G1a,Bo~G1b,G1o~G2a,G2o~Qi',check:labTruth(s=>({Q:!s.A&&!s.B}))},
+  g_alarm:{kind:'wire',gate:1,parts:[{k:'in',id:'ARM',x:50,y:45},{k:'in',id:'DOOR',x:50,y:140},{k:'in',id:'WINDOW',x:50,y:235},{k:'or',id:'G1',x:185,y:190},{k:'and',id:'G2',x:310,y:95},{k:'out',id:'SIREN',x:430,y:95}],sol:'DOORo~G1a,WINDOWo~G1b,ARMo~G2a,G1o~G2b,G2o~SIRENi',check:labTruth(s=>({SIREN:s.ARM&&(s.DOOR||s.WINDOW)}))},
+  g_nand:{kind:'wire',gate:1,parts:[{k:'in',id:'A',x:50,y:80},{k:'in',id:'B',x:50,y:200},{k:'nand',id:'G1',x:180,y:140},{k:'nand',id:'G2',x:310,y:140},{k:'out',id:'Q',x:430,y:140}],sol:'Ao~G1a,Bo~G1b,G1o~G2a,G1o~G2b,G2o~Qi',check:labTruth(s=>({Q:s.A&&s.B}))},
+  g_xor:{kind:'wire',gate:1,parts:[{k:'in',id:'A',x:50,y:70},{k:'in',id:'B',x:50,y:210},{k:'or',id:'G1',x:185,y:70},{k:'nand',id:'G2',x:185,y:210},{k:'and',id:'G3',x:315,y:140},{k:'out',id:'Q',x:430,y:140}],sol:'Ao~G1a,Bo~G1b,Ao~G2a,Bo~G2b,G1o~G3a,G2o~G3b,G3o~Qi',check:labTruth(s=>({Q:s.A!==s.B}))},
+  g_half:{kind:'wire',gate:1,parts:[{k:'in',id:'A',x:50,y:70},{k:'in',id:'B',x:50,y:210},{k:'xor',id:'G1',x:240,y:70},{k:'and',id:'G2',x:240,y:210},{k:'out',id:'SUM',x:420,y:70},{k:'out',id:'CARRY',x:420,y:210}],sol:'Ao~G1a,Bo~G1b,Ao~G2a,Bo~G2b,G1o~SUMi,G2o~CARRYi',check:labTruth(s=>({SUM:s.A!==s.B,CARRY:s.A&&s.B}))},
+});
 function labGrade(id,work){const lab=LABS[id];
+  if(lab.kind==='meter'){const st=labMState(lab,work);return lab.check(st,labMeter(lab,st))}
   if(lab.kind==='wire'){const w=labWires(lab,work);return w.length?lab.check(lab,w):'No wires are connected yet.'}
   try{const s=labSim(lab,work);const m=lab.check(s);return m&&!s.isOut()?'BULB was never set up with pinMode(BULB, OUTPUT).':m}catch(e){return e.message}}
-const LABQ={wire:[
+const LABQ={
+ meter:[
+  ["Meter lab","Measure the voltage across lamp L2 while it is lit. Get a positive reading.","It works",["Not working yet"],"Voltage is measured in parallel, with power on. Two equal lamps in series split 9 V, so L2 reads about 4.5 V.","m_volt"],
+  ["Meter lab","Measure the current through L1. J1 is a link you can pull out.","It works",["Not working yet"],"Current is measured in series: break the loop and let the meter complete it. Here 9 V ÷ 30 Ω = 300 mA.","m_amp"],
+  ["Meter lab","Measure the current through R1 only, not the lamp's current.","It works",["Not working yet"],"Each parallel branch has its own current. Pull that branch's link and bridge the gap: 9 V ÷ 90 Ω = 100 mA.","m_branch"],
+  ["Meter lab","R1's marking has worn off. Measure its true resistance.","It works",["Not working yet"],"Open S1 to remove power, then pull J1 so R2 is no longer in parallel. R1 reads 330 Ω; with R2 still connected it reads about 194 Ω.","m_ohm"],
+  ["Meter lab","S1 is closed but the lamp is dead. Use the meter to find the open part, then pick it. F1 is a fuse and C1 is the ground connector.","It works",["Not working yet"],"The lamp has 9 V on both sides, so nothing flows. The voltage falls from 9 V to 0 V across C1: an open ground.","m_open"],
+  ["Meter lab","The lamp is dim. One part has too much resistance. Find it with voltage drop tests, then pick it.","It works",["Not working yet"],"A closed switch should drop almost 0 V. S1 drops 4.5 V, so its contacts are worn or burnt and the lamp gets only half the battery voltage.","m_drop"]],
+ gate:[
+  ["Logic lab","Seat belt chime: `CHIME` is 1 when `KEY` is 1 and `BELT` is 0.","It works",["Not working yet"],"CHIME = KEY AND (NOT BELT). The inverter turns \"not buckled\" into a 1.","g_belt"],
+  ["Logic lab","Make `Q` 1 only when both `A` and `B` are 0.","It works",["Not working yet"],"OR followed by NOT is a NOR gate.","g_nor"],
+  ["Logic lab","Burglar alarm: `SIREN` is 1 when `ARM` is 1 and either `DOOR` or `WINDOW` is 1.","It works",["Not working yet"],"SIREN = ARM AND (DOOR OR WINDOW). The OR gate comes first, as the parentheses show.","g_alarm"],
+  ["Logic lab","Build an AND gate from two NAND gates.","It works",["Not working yet"],"A NAND gate with its inputs tied together is an inverter, and NOT(A NAND B) is A AND B. Any logic can be built from NAND gates alone.","g_nand"],
+  ["Logic lab","Build XOR: `Q` is 1 when `A` and `B` differ.","It works",["Not working yet"],"XOR = (A OR B) AND (A NAND B): at least one is 1, but not both.","g_xor"],
+  ["Logic lab","Half adder: `SUM` and `CARRY` are the two bits of A + B.","It works",["Not working yet"],"1 + 1 = 10 in binary, so SUM = A XOR B and CARRY = A AND B. Chained adders do the arithmetic inside a CPU.","g_half"]],
+ wire:[
   ["Wiring lab","Wire the circuit so S1 turns the lamp on and off.","It works",["Not working yet"],"One loop: battery +, switch, lamp, battery −. Opening the switch anywhere in the loop stops the current.","w_basic"],
   ["Wiring lab","Wire both lamps so S1 controls them together and each one lights at full brightness.","It works",["Not working yet"],"In parallel, each lamp gets the full 9 V. In series they share it, so both are dim.","w_par"],
   ["Wiring lab","Safety interlock: the lamp may light only when S1 and S2 are both closed.","It works",["Not working yet"],"Switches in series act as AND: either one being open breaks the only path.","w_and"],
@@ -1857,34 +1944,44 @@ const LABQ={wire:[
   ["Code lab","Make each press of `BUTTON` flip the bulb: one press on, the next press off. Holding it must not flicker.","It works",["Not working yet"],"Act on the change from released to pressed, not on the pressed state, so remember the last reading. Real buttons also need debouncing.","c_toggle"],
   ["Code lab","Blink the bulb 500 ms on and 500 ms off with `millis()`, not `delay()`.","It works",["Not working yet"],"Comparing `millis()` with the time of the last change leaves loop() free to do other work.","c_blink"],
   ["Code lab","Auto-off light: pressing `BUTTON` turns the bulb on, and it turns off 3 seconds later.","It works",["Not working yet"],"Store the time of the press and a flag. Without the flag, the bulb would light at power-on, while `millis()` is still under 3000.","c_timer"]]};
-COURSES.ELEC.bank.push(...LABQ.wire);COURSES.EMBED.bank.push(...LABQ.code);
-COURSES.LAB={name:'Circuit and code lab',term:'General',gen:1,res:'Hands-on: wire real circuits, or program a bulb and switch. Checked by simulation, so any working answer counts.',bank:[...LABQ.wire,...LABQ.code]};
+COURSES.ELEC.bank.push(...LABQ.wire,...LABQ.meter);COURSES.EMBED.bank.push(...LABQ.code,...LABQ.gate);
+COURSES.LAB={name:'Circuit and code lab',term:'General',gen:1,res:'Hands-on: wire circuits, use a multimeter, connect logic gates, or program a bulb and switch. Checked by simulation, so any working answer counts.',bank:[...LABQ.wire,...LABQ.meter,...LABQ.gate,...LABQ.code]};
 // Lab UI. S = {work, onWork, locked}; the simulation stays usable after checking.
-const labStart=id=>LABS[id].kind==='code'?LABS[id].start:'';
+const labStart=id=>LABS[id].start||'';
 const BULB_SVG=(x,y,v,id)=>`<g transform="translate(${x} ${y})">${v>.05?`<circle r="${26+v*16}" fill="#ffd23f" opacity="${(.15+v*.3).toFixed(2)}"/>`:''}<circle r="22" fill="${v>.05?'#ffe27a':'#fbf6ea'}" fill-opacity="${v>.05?(.45+v*.55).toFixed(2):1}" class="lb-ln"/><path d="M-15 -15L15 15M-15 15L15 -15" class="lb-ln"/>${id?`<text y="42" text-anchor="middle">${id}</text>`:''}</g>`;
+const labPos=q=>q.k==='bat'?{'+':[q.x,q.y-50],'-':[q.x,q.y+50]}:q.k==='spdt'?(q.flip?{c:[q.x+45,q.y],x:[q.x-45,q.y-28],y:[q.x-45,q.y+28]}:{c:[q.x-45,q.y],x:[q.x+45,q.y-28],y:[q.x+45,q.y+28]}):q.k==='in'?{o:[q.x+44,q.y]}:q.k==='out'?{i:[q.x-38,q.y]}:q.k==='not'?{a:[q.x-46,q.y],o:[q.x+46,q.y]}:GATES[q.k]?{a:[q.x-50,q.y-20],b:[q.x-50,q.y+20],o:[q.x+50,q.y]}:{[labTerms(q)[0]]:[q.x-48,q.y],[labTerms(q)[1]]:[q.x+48,q.y]};
+const labName=(lab,t)=>{const q=lab.parts.find(q=>t.startsWith(q.id)),s=t.slice(q.id.length);return q.k==='in'?`input ${q.id}`:q.k==='out'?`output ${q.id}`:GATES[q.k]?`${q.k.toUpperCase()} gate ${q.id} ${s==='o'?'output':q.k==='not'?'input':s==='a'?'upper input':'lower input'}`:q.k==='bat'?`battery ${s==='+'?'plus':'minus'}`:q.k==='led'?`LED ${s==='a'?'anode':'cathode'}`:q.k==='spdt'?`${q.id} ${s==='c'?'common':s==='x'?'upper traveler':'lower traveler'}`:`${{sw:'switch',lamp:'lamp',res:'resistor',fuse:'fuse',con:'connector',link:'link'}[q.k]} ${q.id} ${s==='a'?'left':'right'}`};
+function labPart(q,on,r){const{x,y,id:n}=q;let g='';
+        if(q.k==='bat')g+=`<path class="lb-ln" d="M${x} ${y-50}V${y-14}M${x-22} ${y-14}H${x+22}M${x-11} ${y-4}H${x+11}M${x-22} ${y+6}H${x+22}M${x-11} ${y+16}H${x+11}M${x} ${y+16}V${y+50}"/><text x="${x-38}" y="${y-44}">+</text><text x="${x-38}" y="${y+58}">−</text><text x="${x+28}" y="${y+6}">9 V</text>`;
+        if(q.k==='lamp')g+=`<path class="lb-ln" d="M${x-48} ${y}H${x-22}M${x+22} ${y}H${x+48}"/>`+BULB_SVG(x,y,r.lamp[n]||0,n);
+        if(q.k==='res')g+=`<path class="lb-ln" d="M${x-48} ${y}h18l5 -10l10 20l10 -20l10 20l10 -20l10 20l5 -10h18"/><text x="${x}" y="${y+32}" text-anchor="middle">${n} ${q.hide?'?':q.r} Ω</text>`;
+        if(q.k==='led'){const i=r.led[n]||0;g+=`<path class="lb-ln" d="M${x-48} ${y}H${x-14}M${x+16} ${y}H${x+48}M${x+16} ${y-17}V${y+17}"/>${i>30?`<text x="${x}" y="${y-26}" text-anchor="middle" fill="#b53a55">burned out</text>`:i>1?`<circle cx="${x}" cy="${y}" r="32" fill="#ff5a4d" opacity=".35"/>`:''}<path class="lb-ln" d="M${x-14} ${y-17}V${y+17}L${x+16} ${y}Z" fill="${i>30?'#444':i>1?'#ff5a4d':'#fbf6ea'}"/><text x="${x-52}" y="${y+30}">A</text><text x="${x+44}" y="${y+30}">K</text><text x="${x}" y="${y+40}" text-anchor="middle">${n}</text>`}
+        if(q.k==='sw')g+=`<g class="lb-sw" tabindex="0" role="switch" aria-checked="${!!on}" data-f="s${n}" data-s="${n}" aria-label="Switch ${n}"><rect x="${x-32}" y="${y-30}" width="64" height="62" fill="transparent"/><path class="lb-ln" d="M${x-48} ${y}H${x-24}M${x+24} ${y}H${x+48}M${x-24} ${y}L${on?x+24:x+18} ${on?y:y-24}"/><text x="${x}" y="${y+26}" text-anchor="middle">${n} ${on?'closed':'open'}</text></g>`;
+        if(q.k==='spdt'){const m=q.flip?-1:1,yy=on?28:-28;g+=`<g class="lb-sw" tabindex="0" role="switch" aria-checked="${!!on}" data-f="s${n}" data-s="${n}" aria-label="3-way switch ${n}, ${on?'down':'up'}"><rect x="${x-30}" y="${y-40}" width="60" height="98" fill="transparent"/><path class="lb-ln" d="M${x-45*m} ${y}H${x-22*m}M${x+45*m} ${y-28}H${x+24*m}M${x+45*m} ${y+28}H${x+24*m}M${x-22*m} ${y}L${x+24*m} ${y+yy}"/><text x="${x-45*m}" y="${y+28}" text-anchor="middle">C</text><text x="${x}" y="${y+54}" text-anchor="middle">${n}</text></g>`}
+  if(q.k==='link')g+=`<g class="lb-sw" tabindex="0" role="switch" aria-checked="${!!on}" data-f="s${n}" data-s="${n}" aria-label="Link ${n}"><rect x="${x-24}" y="${y-30}" width="48" height="62" fill="transparent"/><path class="lb-ln" d="M${x-48} ${y}H${x-26}M${x+26} ${y}H${x+48}"/><path class="lb-ln" d="M${x-26} ${on?y:y-20}q26 -18 52 0"${on?'':' stroke-dasharray="5 5"'}/><text x="${x}" y="${y+26}" text-anchor="middle">${n} ${on?'in':'out'}</text></g>`;
+  if(q.k==='fuse')g+=`<path class="lb-ln" d="M${x-48} ${y}H${x+48}"/><rect class="lb-ln" x="${x-24}" y="${y-10}" width="48" height="20" rx="4" fill="none"/><text x="${x}" y="${y+32}" text-anchor="middle">${n} fuse</text>`;
+  if(q.k==='con')g+=`<path class="lb-ln" d="M${x-48} ${y}H${x-4}M${x-14} ${y-10}l10 10l-10 10M${x+4} ${y-10}l10 10l-10 10M${x+14} ${y}H${x+48}"/><text x="${x}" y="${y+32}" text-anchor="middle">${n}</text>`;
+  if(q.k==='in')g+=`<g class="lb-sw" tabindex="0" role="switch" aria-checked="${!!on}" data-f="s${n}" data-s="${n}" aria-label="Input ${n}"><rect class="lb-ln" x="${x-24}" y="${y-18}" width="48" height="36" rx="5" fill="${on?'#f7c477':'#fbf6ea'}"/><path class="lb-ln" d="M${x+24} ${y}H${x+44}"/><text x="${x}" y="${y+5}" text-anchor="middle">${on?1:0}</text><text x="${x}" y="${y+35}" text-anchor="middle">${n}</text></g>`;
+  if(q.k==='out'){const v=r.val[n];g+=`<path class="lb-ln" d="M${x-38} ${y}H${x-22}"/><circle class="lb-ln" cx="${x}" cy="${y}" r="22" fill="${v?'#ffd23f':'#fbf6ea'}"/><text x="${x}" y="${y+5}" text-anchor="middle">${v===undefined?'?':v}</text><text x="${x}" y="${y+42}" text-anchor="middle">${n}</text>`}
+  if(GATES[q.k]){const N=q.k==='not',bub=N||q.k==='nand',end=N?26:bub?38:q.k==='and'?28:30;
+    g+=`<path class="lb-ln" d="${N?`M${x-46} ${y}H${x-20}`:`M${x-50} ${y-20}H${x-(q.k==='or'||q.k==='xor'?18:24)}M${x-50} ${y+20}H${x-(q.k==='or'||q.k==='xor'?18:24)}`}M${x+end} ${y}H${x+(N?46:50)}"/><path class="lb-ln" fill="#fbf6ea" d="${N?`M${x-20} ${y-18}L${x+16} ${y}L${x-20} ${y+18}Z`:q.k==='and'||q.k==='nand'?`M${x-24} ${y-28}H${x}A28 28 0 0 1 ${x} ${y+28}H${x-24}Z`:`M${x-26} ${y-28}Q${x+12} ${y-28} ${x+30} ${y}Q${x+12} ${y+28} ${x-26} ${y+28}Q${x-10} ${y} ${x-26} ${y-28}Z`}"/>${q.k==='xor'?`<path class="lb-ln" d="M${x-34} ${y-28}Q${x-18} ${y} ${x-34} ${y+28}"/>`:''}${bub?`<circle class="lb-ln" cx="${x+(N?21:33)}" cy="${y}" r="5" fill="#fbf6ea"/>`:''}<text x="${x}" y="${y+(N?36:46)}" text-anchor="middle">${q.k.toUpperCase()}</text>`}
+  return g}
 function mountLab(el,id,S){
   const lab=LABS[id];if(!lab)return;let work=S.work==null?labStart(id):String(S.work),mine=work,sol=false;
   const set=w=>{work=mine=w;S.onWork&&S.onWork(w)},solBtn=()=>S.locked?`<button type="button" class="sn-btn" data-a="sol">${sol?'my answer':'show a solution'}</button>`:'';
   if(lab.kind==='wire'){
     const sw={},hist=[];let sel=null;
-    const pos=q=>q.k==='bat'?{'+':[q.x,q.y-50],'-':[q.x,q.y+50]}:q.k==='spdt'?(q.flip?{c:[q.x+45,q.y],x:[q.x-45,q.y-28],y:[q.x-45,q.y+28]}:{c:[q.x-45,q.y],x:[q.x+45,q.y-28],y:[q.x+45,q.y+28]}):{[labTerms(q)[0]]:[q.x-48,q.y],[labTerms(q)[1]]:[q.x+48,q.y]};
-    const P={};lab.parts.forEach(q=>{const o=pos(q);for(const t in o)P[q.id+t]=o[t]});
-    const nm=t=>{const q=lab.parts.find(q=>t.startsWith(q.id)),s=t.slice(q.id.length);return q.k==='bat'?`battery ${s==='+'?'plus':'minus'}`:q.k==='led'?`LED ${s==='a'?'anode':'cathode'}`:q.k==='spdt'?`${q.id} ${s==='c'?'common':s==='x'?'upper traveler':'lower traveler'}`:`${{sw:'switch',lamp:'lamp',res:'resistor'}[q.k]} ${q.id} ${s==='a'?'left':'right'}`};
+    const P={};lab.parts.forEach(q=>{const o=labPos(q);for(const t in o)P[q.id+t]=o[t]});
+    const nm=t=>labName(lab,t);
     const COL=['#c0392b','#2b6cb0','#2f7a32','#8a52cf','#b8661c','#1f8a8a'];
     const draw=()=>{
-      const foc=el.contains(document.activeElement)&&document.activeElement.dataset.f,W=labWires(lab,work),r=labSolve(lab,W,sw);let g='';
+      const foc=el.contains(document.activeElement)&&document.activeElement.dataset.f,W=labWires(lab,work),r=(lab.gate?labLogic:labSolve)(lab,W,sw);let g='';
       W.forEach(([a,b],i)=>{const[x1,y1]=P[a],[x2,y2]=P[b],d=Math.hypot(x2-x1,y2-y1),s=Math.min(34,d*.18),k=`M${x1} ${y1}Q${(x1+x2)/2+(Math.abs(x2-x1)<20?s:0)} ${(y1+y2)/2+s} ${x2} ${y2}`;
         g+=`<g ${S.locked?'':`class="lb-w" tabindex="0" role="button" data-f="w${a}~${b}" data-w="${a}~${b}" aria-label="Remove wire from ${nm(a)} to ${nm(b)}"`}><path d="${k}" fill="none" stroke="${COL[i%6]}" stroke-width="4" stroke-linecap="round"/><path d="${k}" fill="none" stroke="transparent" stroke-width="16"/></g>`});
-      lab.parts.forEach(q=>{const{x,y,id:n}=q,on=sw[n];
-        if(q.k==='bat')g+=`<path class="lb-ln" d="M${x} ${y-50}V${y-14}M${x-22} ${y-14}H${x+22}M${x-11} ${y-4}H${x+11}M${x-22} ${y+6}H${x+22}M${x-11} ${y+16}H${x+11}M${x} ${y+16}V${y+50}"/><text x="${x-38}" y="${y-44}">+</text><text x="${x-38}" y="${y+58}">−</text><text x="${x+28}" y="${y+6}">9 V</text>`;
-        if(q.k==='lamp')g+=`<path class="lb-ln" d="M${x-48} ${y}H${x-22}M${x+22} ${y}H${x+48}"/>`+BULB_SVG(x,y,r.lamp[n]||0,n);
-        if(q.k==='res')g+=`<path class="lb-ln" d="M${x-48} ${y}h18l5 -10l10 20l10 -20l10 20l10 -20l10 20l5 -10h18"/><text x="${x}" y="${y+32}" text-anchor="middle">${n} ${q.r} Ω</text>`;
-        if(q.k==='led'){const i=r.led[n]||0;g+=`<path class="lb-ln" d="M${x-48} ${y}H${x-14}M${x+16} ${y}H${x+48}M${x+16} ${y-17}V${y+17}"/>${i>30?`<text x="${x}" y="${y-26}" text-anchor="middle" fill="#b53a55">burned out</text>`:i>1?`<circle cx="${x}" cy="${y}" r="32" fill="#ff5a4d" opacity=".35"/>`:''}<path class="lb-ln" d="M${x-14} ${y-17}V${y+17}L${x+16} ${y}Z" fill="${i>30?'#444':i>1?'#ff5a4d':'#fbf6ea'}"/><text x="${x-52}" y="${y+30}">A</text><text x="${x+44}" y="${y+30}">K</text><text x="${x}" y="${y+40}" text-anchor="middle">${n}</text>`}
-        if(q.k==='sw')g+=`<g class="lb-sw" tabindex="0" role="switch" aria-checked="${!!on}" data-f="s${n}" data-s="${n}" aria-label="Switch ${n}"><rect x="${x-32}" y="${y-30}" width="64" height="62" fill="transparent"/><path class="lb-ln" d="M${x-48} ${y}H${x-24}M${x+24} ${y}H${x+48}M${x-24} ${y}L${on?x+24:x+18} ${on?y:y-24}"/><text x="${x}" y="${y+26}" text-anchor="middle">${n} ${on?'closed':'open'}</text></g>`;
-        if(q.k==='spdt'){const m=q.flip?-1:1,yy=on?28:-28;g+=`<g class="lb-sw" tabindex="0" role="switch" aria-checked="${!!on}" data-f="s${n}" data-s="${n}" aria-label="3-way switch ${n}, ${on?'down':'up'}"><rect x="${x-30}" y="${y-40}" width="60" height="98" fill="transparent"/><path class="lb-ln" d="M${x-45*m} ${y}H${x-22*m}M${x+45*m} ${y-28}H${x+24*m}M${x+45*m} ${y+28}H${x+24*m}M${x-22*m} ${y}L${x+24*m} ${y+yy}"/><text x="${x-45*m}" y="${y+28}" text-anchor="middle">C</text><text x="${x}" y="${y+54}" text-anchor="middle">${n}</text></g>`}});
+      lab.parts.forEach(q=>{g+=labPart(q,sw[q.id],r)});
       for(const t in P){const[x,y]=P[t];g+=S.locked?`<circle cx="${x}" cy="${y}" r="6" class="lb-t"/>`:`<g class="lb-tg${sel===t?' sel':''}" tabindex="0" role="button" aria-pressed="${sel===t}" data-f="t${t}" data-t="${t}" aria-label="Terminal: ${nm(t)}"><circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="8" class="lb-t"/></g>`}
-      const st=r.short?'⚠ Short circuit! The battery + and − are joined directly.':[...Object.entries(r.lamp).map(([k,v])=>`${k} ${labOff(v)?'off':labFull(v)?'on':'dim'}`),...Object.entries(r.led).map(([k,v])=>`${k} ${v>30?'burned out':v>1?`on, ${Math.round(v)} mA`:'off'}`)].join(', ');
-      el.innerHTML=`<div class="lb-scroll"><svg class="lb-svg" viewBox="0 0 480 280" role="group" aria-label="Circuit board">${g}</svg></div><p class="lb-st${r.short?' bad':''}" aria-live="polite">${st}</p><p class="lb-tip">${S.locked?'Click a switch to try it.':sel?`Now pick where the wire from ${nm(sel)} goes.`:'Click two dots to join them with a wire. Click a wire to remove it, or a switch to flip it.'}</p><div class="lb-acts">${S.locked?solBtn():`<button type="button" class="sn-btn" data-a="undo" ${hist.length?'':'disabled'}>undo</button><button type="button" class="sn-btn" data-a="clear" ${W.length?'':'disabled'}>clear wires</button>`}</div>`;
+      const st=lab.gate?(r.conflict?'⚠ Two outputs are joined together.':Object.entries(r.val).map(([k,v])=>`${k} = ${v===undefined?'? (not driven)':v}`).join(', ')):r.short?'⚠ Short circuit! The battery + and − are joined directly.':[...Object.entries(r.lamp).map(([k,v])=>`${k} ${labOff(v)?'off':labFull(v)?'on':'dim'}`),...Object.entries(r.led).map(([k,v])=>`${k} ${v>30?'burned out':v>1?`on, ${Math.round(v)} mA`:'off'}`)].join(', ');
+      el.innerHTML=`<div class="lb-scroll"><svg class="lb-svg" viewBox="0 0 480 280" role="group" aria-label="Circuit board">${g}</svg></div><p class="lb-st${r.short||r.conflict?' bad':''}" aria-live="polite">${st}</p><p class="lb-tip">${S.locked?`Click ${lab.gate?'an input':'a switch'} to try it.`:sel?`Now pick where the wire from ${nm(sel)} goes.`:'Click two dots to join them with a wire. Click a wire to remove it, or '+(lab.gate?'an input to change it.':'a switch to flip it.')}</p><div class="lb-acts">${S.locked?solBtn():`<button type="button" class="sn-btn" data-a="undo" ${hist.length?'':'disabled'}>undo</button><button type="button" class="sn-btn" data-a="clear" ${W.length?'':'disabled'}>clear wires</button>`}</div>`;
       if(foc){const f=[...el.querySelectorAll('[data-f]')].find(x=>x.dataset.f===foc);if(f)f.focus({preventScroll:true})}};
     const change=w=>{hist.push(work);set(w);draw()};
     const act=t=>{const b=t.closest('[data-a],[data-s],[data-t],[data-w]');if(!b)return false;const d=b.dataset;
@@ -1897,6 +1994,24 @@ function mountLab(el,id,S){
       else if(d.t){if(!sel){sel=d.t;draw()}else if(sel===d.t){sel=null;draw()}else{const W=labWires(lab,work).map(w=>w.join('~')),k=[sel,d.t].sort().join('~');sel=null;if(W.some(w=>w.split('~').sort().join('~')===k))draw();else change([...W,k].join(','))}}
       return true};
     el.onclick=e=>{act(e.target)};el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('g[data-f]')){e.preventDefault();act(e.target)}};
+    draw();return}
+  if(lab.kind==='meter'){
+    let st=labMState(lab,work),hold='red';const P={};lab.parts.forEach(q=>{const o=labPos(q);for(const t in o)P[q.id+t]=o[t]});const PN={red:'red',blk:'black'};
+    const draw=()=>{const foc=el.contains(document.activeElement)&&document.activeElement.dataset.f,m=labMeter(lab,st);
+      let g=`<path class="lb-ln" d="${lab.art}"/>`+lab.parts.map(q=>labPart(q,st.sw[q.id],m)).join('');
+      for(const t in P){const[x,y]=P[t],at=['red','blk'].filter(k=>st[k]===t);g+=`<g class="lb-tg" tabindex="0" role="button" data-f="t${t}" data-t="${t}" aria-label="Test point: ${labName(lab,t)}${at.length?`, ${at.map(k=>PN[k]).join(' and ')} probe here`:''}"><circle cx="${x}" cy="${y}" r="20" fill="transparent"/><circle cx="${x}" cy="${y}" r="7" class="lb-t"/></g>`}
+      ['blk','red'].forEach(k=>{if(!st[k])return;const[x,y]=P[st[k]],d=k==='red'?1:-1;g+=`<g pointer-events="none"><path d="M${x} ${y}l${13*d} -26" stroke="${k==='red'?'#d0342c':'#111'}" stroke-width="9" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5" fill="${k==='red'?'#d0342c':'#111'}"/></g>`});
+      const seg=(k,v,l,on,al)=>`<button type="button" data-f="${k}${v}" data-${k}="${v}" aria-pressed="${on}"${al?` aria-label="${al}"`:''}>${l}</button>`;
+      const note=m.blown?'⚠ The meter fuse blew: on A, the meter is nearly a plain wire.':m.live?'⚠ Power is on. Remove it before using Ω.':st.dial==='off'?'The meter is off.':!st.red||!st.blk?'Place both probes.':m.open?'OL means no path between the probes.':'';
+      el.innerHTML=`<div class="lb-scroll"><svg class="lb-svg" viewBox="0 0 480 280" role="group" aria-label="Circuit under test">${g}</svg></div><div class="lb-meter"><output class="lb-lcd" aria-live="polite" aria-label="Meter reading">${m.text}</output><div class="seg" role="group" aria-label="Meter dial">${seg('d','off','off',st.dial==='off')}${seg('d','V','V',st.dial==='V','Volts')}${seg('d','A','A',st.dial==='A','Amps')}${seg('d','R','Ω',st.dial==='R','Ohms')}</div><div class="seg" role="group" aria-label="Probe to place">${seg('p','red','red probe',hold==='red')}${seg('p','blk','black probe',hold==='blk')}</div></div><p class="lb-st${m.blown||m.live?' bad':''}" aria-live="polite">${note}</p><p class="lb-tip">Pick a probe, then click a dot to place it. Click a switch${lab.parts.some(q=>q.k==='link')?' or link':''} to change it.</p>${lab.ask?`<div class="lb-ask"><span>Faulty part:</span><div class="seg" role="group" aria-label="Faulty part">${lab.ask.map(a=>seg('q',a,a,st.ans===a)).join('')}</div></div>`:''}<div class="lb-acts">${S.locked?solBtn():'<button type="button" class="sn-btn" data-a="reset">start over</button>'}</div>`;
+      if(foc){const f=[...el.querySelectorAll('[data-f]')].find(x=>x.dataset.f===foc);if(f)f.focus({preventScroll:true})}};
+    // After checking, probing still works but no longer changes the saved answer.
+    const keep=()=>{if(!S.locked)set(labMText(st));draw()};
+    const act=t=>{const b=t.closest('[data-a],[data-s],[data-t],[data-d],[data-p],[data-q]');if(!b)return;const d=b.dataset;
+      if(d.p){hold=d.p;draw()}else if(d.a==='sol'){sol=!sol;st=labMState(lab,sol?lab.sol:mine);draw()}else if(d.a==='reset'){st=labMState(lab,lab.start);hold='red';keep()}
+      else if(d.s){st.sw[d.s]=!st.sw[d.s];keep()}else if(d.d){st.dial=d.d;keep()}else if(d.q){if(!S.locked){st.ans=d.q;keep()}}
+      else if(d.t){st[hold]=d.t;hold=hold==='red'?'blk':'red';keep()}};
+    el.onclick=e=>act(e.target);el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('g[data-f]')){e.preventDefault();act(e.target)}};
     draw();return}
   // code lab
   let sim=null,timer=0,last=0;const down={};
