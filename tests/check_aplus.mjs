@@ -15,7 +15,7 @@ for (const code of ['APLUS1', 'APLUS2']) {
   const C = COURSES[code], F = FOC[code];
   if (!C || !C.gen || !Array.isArray(C.bank) || !C.bank.length) { err(`${code} deck missing`); continue; }
   if (!F || !F.mixed) { err(`${code} focus menu missing`); continue; }
-  const topics = new Set(Object.values(F).flatMap(f => f.t || []));
+  const topics = new Set(Object.values(F).filter(f => !f.mix).flatMap(f => f.t || []));  // plan weeks only; the weighted baseline lists every topic
   const used = new Set();
   C.bank.forEach((q, i) => {
     const tag = `${code}[${i}]`;

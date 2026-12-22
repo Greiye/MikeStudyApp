@@ -6,11 +6,11 @@ Competency text is from WGU's B.S. Software Engineering program guide. WGU may l
 
 | WGU competency | Stage 1 skills | App topics | New questions | Drills |
 |---|---|---|---|---|
-| **C1** The learner creates Python scripts with basic programming concepts. | Variables, data types and strings; lists and dictionaries for part numbers, RMA IDs and inspection statuses. | Data types, Operators, Boolean logic, Strings, Formatting, Output, Exact output, Input, Input/output, Lists, Dictionaries, Tuples & sets | 64 (+33 existing) | 9 |
-| **C2** The learner creates control flow with functions and loops. | Conditionals (if/else), for and while loops, and functions. | Branching, Loops, Functions | 27 (+10 existing) | 8 |
-| **C3** The learner implements code with packages, modules, and libraries. | Reading and writing CSV files, try/except, and folders with os and pathlib. The RMA photo renamer project lives here. | Modules, Files, os & pathlib, Exceptions | 34 (+7 existing) | 8 |
+| **C1** The learner creates Python scripts with basic programming concepts. | Variables, data types and strings; lists and dictionaries for part numbers, RMA IDs and inspection statuses. | Data types, Operators, Boolean logic, Strings, Formatting, Output, Exact output, Input, Input/output, Lists, Dictionaries, Tuples & sets | 93 (+33 existing) | 11 |
+| **C2** The learner creates control flow with functions and loops. | Conditionals (if/else), for and while loops, and functions. | Branching, Loops, Functions | 37 (+10 existing) | 9 |
+| **C3** The learner implements code with packages, modules, and libraries. | Reading and writing CSV files, try/except, and folders with os and pathlib. The RMA photo renamer project lives here. | Modules, Files, os & pathlib, Exceptions | 45 (+7 existing) | 9 |
 
-Totals: 125 new multiple-choice questions (175 in the D335 bank now) and 25 coding drills with 50 tests.
+Totals: 175 new multiple-choice questions (191 in the D335 bank now) and 29 coding drills with 62 tests. *Practice exam* in the topic menu draws 30 across all three competencies (C1 12, C2 10, C3 8) with a score per competency.
 
 ## How to use it
 
@@ -31,6 +31,8 @@ Totals: 125 new multiple-choice questions (175 in the D335 bank now) and 25 codi
 | C1 | Bin lookup (`bin-lookup`) | Dictionaries |
 | C1 | Totals by part (`part-totals`) | Dictionaries |
 | C1 | Unique parts on a pick list (`unique-parts`) | Tuples & sets |
+| C1 | Storage check (`storage-ok`) | Boolean logic |
+| C1 | Pick list table (`pick-table`) | Exact output |
 | C2 | Shelf life check (`shelf-life`) | Branching |
 | C2 | Receiving decision (`accept-reject`) | Branching |
 | C2 | Reorder report (`reorder`) | Loops |
@@ -39,6 +41,7 @@ Totals: 125 new multiple-choice questions (175 in the D335 bank now) and 25 codi
 | C2 | Function: make_name (`make-name-fn`) | Functions |
 | C2 | Function: inspection yield (`yield-fn`) | Functions |
 | C2 | Function with a default (`default-bin`) | Functions |
+| C2 | Readings until blank (`min-max-avg`) | Loops |
 | C3 | Boxes needed (`ceil-boxes`) | Modules |
 | C3 | Next audit date (`audit-dates`) | Modules |
 | C3 | Read the receiving log (`csv-receiving`) | Files |
@@ -47,6 +50,7 @@ Totals: 125 new multiple-choice questions (175 in the D335 bank now) and 25 codi
 | C3 | Pick apart a path (`path-parts`) | os & pathlib |
 | C3 | Skip bad quantities (`safe-qty`) | Exceptions |
 | C3 | Count lines, or report a missing file (`missing-file`) | Exceptions |
+| C3 | Retry until a valid quantity (`retry-qty`) | Exceptions |
 
 ## Checks
 
