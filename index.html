@@ -315,7 +315,26 @@ body.view-sessions .bar,body.view-sessions #quiz,body.view-sessions #done,body.v
 .sn-tab4[aria-current]{box-shadow:inset 3px 0 0 #f2b45e}
 body:not(.view-general) #general{display:none}
 body.view-general .bar,body.view-general #quiz,body.view-general #done,body.view-general .cover .note{display:none!important}
-body.view-degree #drills,body.view-results #drills,body.view-sessions #drills,body.view-general #drills{display:none!important}
+body.view-degree #drills,body.view-results #drills,body.view-sessions #drills,body.view-general #drills,body.view-today #drills{display:none!important}
+body:not(.view-today) #today{display:none}
+body.view-today .bar,body.view-today #quiz,body.view-today #done,body.view-today #quote,body.view-today .cover .note,body.view-today #tdGo{display:none!important}
+.td-go{align-self:flex-start;margin-top:10px;font-family:var(--hand);font-size:24px;line-height:1.2;padding:9px 20px;background:#ffd66b;color:#2b1f14;border:0;border-radius:3px;box-shadow:0 3px 8px rgba(0,0,0,.35);cursor:pointer}
+.td-go small{font-size:18px;margin-left:8px;color:#5a4630}
+.td-go:focus-visible,.ty-alt:focus-visible{outline:3px solid #2a4d8f;outline-offset:2px}
+.td-top{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:6px 14px;font-family:var(--hand);font-size:20px;background:#d1b185;color:#2b1f14}
+.td-bar{flex:1;display:flex;gap:6px}.td-bar b{flex:1;height:8px;border-radius:4px;background:rgba(43,31,20,.2)}.td-bar b.now{background:#2b1f14}.td-bar b.ok{background:#2f7a32}.td-bar b.no{background:#c0392b}
+#today .check{min-height:40px;line-height:40px!important;padding:0 22px}#today .q>.check{margin-top:26px}
+#today .q .opts label{min-height:40px}
+.ty{margin-top:26px}
+.ty-in{width:100%;box-sizing:border-box;font:500 17px/1.4 var(--mono);padding:9px 12px;color:#2b1f14;background:#fff;border:1.7px solid #5a4630;border-radius:3px}
+.ty-in:focus{outline:2px solid #2a4d8f;outline-offset:1px}
+.ty-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px}.ty-row .check{margin-top:0!important}
+.check:disabled{opacity:.5}
+.ty-alt{font-family:var(--hand);font-size:19px;line-height:1.2;padding:8px 6px;background:none;border:0;color:#2a4d8f;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.td-top .ty-alt{color:#2b1f14}
+.ty-cmp{margin-top:26px;display:grid;gap:8px}.ty-cmp:focus{outline:none}.ty-cmp p{margin:0;padding:8px 12px;background:rgba(255,255,255,.65);border:1px solid var(--line);border-radius:3px;overflow-wrap:anywhere}
+.ty-cmp small{display:block;font-size:13px;color:#6b5a45}.ty-ask{margin:14px 0 0}
+.ty-said{display:block;overflow-wrap:anywhere;margin-bottom:4px}
 .drills .sub{margin:0 0 10px}
 .drills .dr-map table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.45;margin:8px 0}
 .drills .dr-map td,.drills .dr-map th{border:1px solid var(--line);padding:5px 7px;vertical-align:top;text-align:left}
@@ -550,7 +569,9 @@ body.view-degree #drills,body.view-results #drills,body.view-sessions #drills,bo
   <header class="cover">
     <h1><a href="#" id="menuLink" class="menu-link" aria-controls="sidenav" aria-expanded="false" title="Open menu"><span class="dymo title-tape">Mike's Study App ▾</span></a></h1>
     <p class="note" id="setNote">Powered by Claude, over-caffeination, procrastination and self-imposed anxiety</p>
+    <button type="button" id="tdGo" class="td-go">start today</button>
   </header>
+  <main id="today" aria-label="Today's questions"></main>
   <div class="bar">
     <span class="dymo course-tag" id="courseTag">C955</span><span class="score" id="score">0 of 15 done, 0 right</span>
     <span class="timer" id="timer"></span>
@@ -1280,7 +1301,7 @@ function gBayes(){
   do{a=pick([.02,.05,.1,.2,.25]);h=pick([.8,.9,.95]);f=pick([.05,.1,.2]);C=Math.round(a*1000);hit=Math.round(C*h);fp=Math.round((1000-C)*f);ans=hit/(hit+fp)}while(g++<50&&(r2(ans)<.05||r2(ans)>.95||r2(ans)===r2(h)||r2(ans)===r2(a)));
   return{t:"Bayes' rule",s:k.s(a,h,f),...build(p(ans),[p(h),p(a*h),p(a),p(1-ans)],pfill),
    e:`Picture 1,000 cases. ${C} are ${k.bad}, and ${hit} of them ${k.v}. The other ${1000-C} are ${k.oth}, and ${fp} of them ${k.v} too. ${cap(k.q)} share of all ${k.w}: ${hit} ÷ (${hit} + ${fp}) = <code>${p(ans)}</code>. Picking ${p(h)} flips the conditional: that's P(${k.x} | ${k.q}), not P(${k.q} | ${k.x}).`}}
-let SRS=SR.load((()=>{try{return localStorage.getItem('sr_v1')}catch(e){return null}})()),srOnly=false;
+let SRS=SR.load((()=>{try{return localStorage.getItem('sr_v1')}catch(e){return null}})()),srOnly=false,TD={day:'',qs:[],st:[],i:0,n:0,seen:[]};
 function srSave(){try{localStorage.setItem('sr_v1',JSON.stringify(SR.dump(SRS)))}catch(e){}try{if(DB)DB.doc('custom/sr').set({st:SR.dump(SRS),updated:SRS.u||Date.now()}).catch(()=>{})}catch(e){}}
 function srGrade(i){const q=Q[i],st=state[i];if(!q||!st||!st.checked)return;if(SR.grade(SRS,course,q,st.pick===q.a,Date.now()))srSave()}
 // Spaced review: up to a third of each new set is missed questions that are due again. "review N due" builds a set of only those.
@@ -2814,7 +2835,7 @@ function mountLab(el,id,S){
 }
 let DECKCFG={};try{const o=JSON.parse(localStorage.getItem('deckCfg')||'{}');if(o&&typeof o==='object')DECKCFG=o}catch(e){}
 const hid=s=>'b'+[...String(s)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7).toString(36);
-function cfgOf(code){const d=DECKCFG[code]&&typeof DECKCFG[code]==='object'?DECKCFG[code]:{};return{n:typeof d.n==='number'?d.n:15,instant:!!d.instant,offT:Array.isArray(d.offT)?d.offT.map(String):[],offQ:Array.isArray(d.offQ)?d.offQ.map(String):[],edits:d.edits&&typeof d.edits==='object'?d.edits:{},added:Array.isArray(d.added)?d.added:[]}}
+function cfgOf(code){const d=DECKCFG[code]&&typeof DECKCFG[code]==='object'?DECKCFG[code]:{};return{n:typeof d.n==='number'?d.n:15,instant:!!d.instant,typed:!!d.typed,offT:Array.isArray(d.offT)?d.offT.map(String):[],offQ:Array.isArray(d.offQ)?d.offQ.map(String):[],edits:d.edits&&typeof d.edits==='object'?d.edits:{},added:Array.isArray(d.added)?d.added:[]}}
 function saveCfg(){DECKCFG._u=Date.now();try{localStorage.setItem('deckCfg',JSON.stringify(DECKCFG))}catch(e){}if(typeof DB!=='undefined'&&DB)DB.doc('custom/decks').set({cfg:JSON.parse(JSON.stringify(DECKCFG)),updated:DECKCFG._u}).catch(()=>{})}
 function setCfg(code,c){DECKCFG[code]=c;saveCfg()}
 const cleanQ=q=>({t:String(q.t||'Custom'),s:String(q.s||''),c:String(q.c||''),w:(Array.isArray(q.w)?q.w:[]).map(String).filter(Boolean).slice(0,3),e:String(q.e||'')});
@@ -2854,7 +2875,7 @@ function edDraw(){
   const box=document.getElementById('deBody'),st=box.scrollTop,code=EDC,C=COURSES[code],cfg=cfgOf(code),bank=C.bank?getBank(code):null,topics=edTopics(code),counts=C.bank?[5,10,15,20,0]:[5,10,15,20,30],tOn=topics.filter(t=>!cfg.offT.includes(t)).length;
   let h=`<h2 id="deH"><span class="dymo">Edit session</span></h2><p class="row-h">${esc(C.gen||code==='C955'?C.name:code+' '+C.name)}</p>`;
   h+=`<div class="row"><p class="row-h">Questions per set</p><div class="seg">${counts.map(v=>`<button type="button" data-n="${v}" aria-pressed="${cfg.n===v}">${v||'all'}</button>`).join('')}</div></div>`;
-  h+=`<div class="row"><p class="row-h">Checking</p><label class="sw"><input type="checkbox" id="edInstant" ${cfg.instant?'checked':''}><span class="sw-track"></span><span>${cfg.instant?'instant: checks as soon as I pick':'with the CHECK button'}</span></label></div>`;
+  h+=`<div class="row"><p class="row-h">Checking</p><label class="sw"><input type="checkbox" id="edInstant" ${cfg.instant?'checked':''}><span class="sw-track"></span><span>${cfg.instant?'instant: checks as soon as I pick':'with the CHECK button'}</span></label>${bank?`<label class="sw"><input type="checkbox" id="edTyped" ${cfg.typed?'checked':''}><span class="sw-track"></span><span>type answers first (practice exams keep their choices)</span></label>`:''}</div>`;
   h+=`<div class="row"><p class="row-h">Topics <output>${tOn}/${topics.length} on</output></p><div class="chips">${topics.map(t=>`<label class="chip"><input type="checkbox" data-topic="${esc(t)}" ${cfg.offT.includes(t)?'':'checked'}><span class="hl" style="--c:${topicColor(t)}">${esc(t)}</span></label>`).join('')}</div></div>`;
   if(bank){const inc=bank.filter(q=>!cfg.offQ.includes(q.id)).length;
     h+=`<div class="row"><p class="row-h">Questions <output>${inc}/${bank.length} on</output></p><div class="qlist">`+bank.map(q=>EDQ===q.id?edForm(q,topics):`<div class="qrow${cfg.offQ.includes(q.id)?' off':''}"><input type="checkbox" data-q="${esc(q.id)}" ${cfg.offQ.includes(q.id)?'':'checked'} aria-label="Include this question"><span class="qtxt"><small>${esc(q.t)}${q.custom?', mine':q.edited?', edited':''}</small>${codeify(esc(q.s))}</span>${q.lab?'':`<button type="button" class="sn-btn qe" data-edit="${esc(q.id)}">edit</button>`}</div>`).join('')+(EDQ==='new'?edForm(null,topics):'')+`</div><p><button type="button" class="sn-btn" id="edAdd">+ add a question</button></p></div>`}
@@ -2865,6 +2886,87 @@ function edDraw(){
 }
 function openEd(code){if(!COURSES[code])return;EDC=code;EDQ=null;const m=document.getElementById('deckEd');m.hidden=false;document.getElementById('deBody').scrollTop=0;edDraw();if(window.closeNav)closeNav();const f=m.querySelector('.seg button');if(f)f.focus()}
 function closeEd(apply){const code=EDC;document.getElementById('deckEd').hidden=true;EDC=null;EDQ=null;if(apply&&code){if(code===course)fresh();else setCourse(code)}else{const v=document.body.dataset.view;if(v==='sessions')drawSessions();if(v==='general')drawSessions(true)}}
+// ---- typed answers: tyMark says 'ok', 'no' or 'ask' (you compare the two yourself), so an unclear answer is never marked for you
+const TYNEED=/\b(of these|of the following|following|which (is|are) (a|an|the|one|not|true|correct|best|precise)\b|which (answer|example|version|statement|pairing|change|option|line|pattern|approach|practice)|except|best describe[sd]?)\b/i;
+function tyCan(q){const c=q&&q.bk&&!q.lab&&!q.tbl&&Array.isArray(q.o)&&q.o.length>2?String(q.o[q.a]):'';return!!c&&c.length<=90&&!TYNEED.test(q.s)&&!(/^which\b|[.?] which\b/i.test(q.s)&&c.split(/\s+/).length>7)}
+const tyBase=x=>String(x).normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').toLowerCase().replace(/`/g,'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[−–—]/g,'-').trim();
+// symbols and digits can change the meaning, so those answers keep their punctuation and only lose spacing around it
+const tyExact=x=>/[0-9(){}\[\]<>=+*_$#\\|&^%!~@:;]|\.\S/.test(x);
+function tyNorm(x){const b=tyBase(x);if(tyExact(b)||!/[\p{L}\p{N}]/u.test(b))return b.replace(/\s+/g,' ').replace(/\s*([^\p{L}\p{M}\p{N}\s])\s*/gu,'$1').replace(/[.,]$/,'').replace(/"/g,"'");
+  return b.replace(/^(a|an|the)\s+/,'').replace(/[^\p{L}\p{M}\p{N}]/gu,'')}
+function tyForms(x){x=String(x);const f=[x,x.replace(/\s+\([^()]*\)\s*$/,'')];if(!x.includes('`'))f.push(x.replace(/[,;]?\s+(because|since)\s.*$/i,''));if(/\s\/\s/.test(x)&&!x.includes('`'))f.push(...x.split(/\s+\/\s+/));return[...new Set(f.map(tyNorm).filter(Boolean))]}
+function tyDist(a,b){let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const r=[i];for(let j=1;j<=b.length;j++)r[j]=Math.min(p[j]+1,r[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=r}return p[b.length]}
+function tyMark(typed,q){
+  const t=String(typed||'').trim(),c=String(q.o[q.a]),w=q.o.filter((_,i)=>i!==q.a).map(String),raw=x=>x.replace(/`/g,'').trim();
+  if(!t)return'no';if(raw(t)===raw(c))return'ok';if(w.some(x=>raw(x)===raw(t)))return'no';
+  const n=tyNorm(t),bad=w.flatMap(tyForms),good=tyForms(c).filter(x=>!bad.includes(x));
+  if(good.includes(n))return'ok';if(bad.includes(n)&&!tyForms(c).includes(n))return'no';
+  const num=/^-?\d+(\.\d+)?$/;if(num.test(n)&&num.test(tyNorm(c)))return+n===+tyNorm(c)?'ok':'no';
+  if(/^[a-z]+$/.test(n))for(const g of good){const lim=g.length>=9?2:g.length>=5?1:0,d=/^[a-z]+$/.test(g)&&g[0]===n[0]?tyDist(n,g):99;if(d<=lim&&!bad.some(b=>tyDist(n,b)<=d))return'ok'}
+  return'ask'}
+const tySaid=(q,st)=>st.typed&&!st.ch?`<span class="ty-said">You typed: ${esc(st.typed)}</span>`:'';
+function tyHtml(q,st,id){
+  if(st.ask)return`<div class="ty-cmp" tabindex="-1" role="group" aria-label="Compare your answer"><p><small>you typed</small>${esc(st.typed)}</p><p><small>answer</small>${QH(q,q.o[q.a])}</p></div><p class="ty-ask">Did you have the idea?</p><div class="ty-row"><button type="button" class="check" data-ty="got">got it</button><button type="button" class="check" data-ty="miss">missed it</button></div>`;
+  return`<form class="ty"><input type="text" class="ty-in" id="${id}" aria-label="Your answer" placeholder="type your answer" value="${esc(st.typed||'')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="200"><div class="ty-row"><button class="check" type="submit"${st.typed&&st.typed.trim()?'':' disabled'}>check</button><button type="button" class="ty-alt" data-ty="show">show choices</button><button type="button" class="ty-alt" data-ty="skip">don't know</button></div></form>`}
+// h: {touch, keep, done(pick), draw}
+function tyBind(c,q,st,h){
+  const f=c.querySelector('.ty'),inp=c.querySelector('.ty-in');
+  if(inp)inp.addEventListener('input',()=>{h.touch();st.typed=inp.value;f.querySelector('.check').disabled=!inp.value.trim();h.keep()});
+  if(f)f.addEventListener('submit',ev=>{ev.preventDefault();const m=tyMark(inp.value,q);st.typed=inp.value.trim();if(!st.typed)return;if(m==='ask'){st.ask=true;h.keep();h.draw()}else h.done(m==='ok'?q.a:-1)});
+  c.querySelectorAll('[data-ty]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.ty;h.touch();if(a==='show'){st.ch=true;h.keep();h.draw()}else{if(a==='skip')st.typed='';delete st.ask;h.done(a==='got'?q.a:-1)}}))}
+
+// ---- start today: a short set, one question at a time. Due misses from every class, then this week's A+ topic and the open class in turn.
+const TDN=5,tdDay=t=>{const d=new Date(t||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function tdClean(o){const z={day:tdDay(),qs:[],st:[],i:0,n:0,seen:[]};if(!o||typeof o!=='object')return z;
+  if(Array.isArray(o.seen))z.seen=o.seen.map(String).slice(-80);if(o.day!==z.day)return z;z.n=Math.max(0,+o.n||0);
+  if(Array.isArray(o.qs)&&Array.isArray(o.st)&&o.qs.length===o.st.length&&o.qs.every(q=>q&&COURSES[q.crs]&&Array.isArray(q.o)&&q.o[q.a]!=null)&&o.st.every(x=>x&&typeof x==='object')){z.qs=o.qs;z.st=o.st;z.i=Math.min(Math.max(0,+o.i||0),o.qs.length)}
+  return z}
+function tdSave(){try{localStorage.setItem('today_v1',JSON.stringify(TD))}catch(e){}}
+function tdLoad(){let o=null;try{o=JSON.parse(localStorage.getItem('today_v1')||'null')}catch(e){}TD=tdClean(o)}
+function tdDue(now){return Object.values(SRS.cards).filter(c=>COURSES[c.c]&&c.due<=now&&now-c.last>=SR.GAP&&(!c.q.lab||LABS[c.q.lab])).sort((a,b)=>a.box-b.box||a.due-b.due||(a.k<b.k?-1:1))}
+function tdQ(k,q){const o=q.lab?[q.c,...q.w]:shuf([q.c,...(q.w||[]).filter(x=>x&&x!==q.c)]);return{id:q.id,t:q.t,s:q.s,o,a:o.indexOf(q.c),e:q.e||'',bk:1,crs:k,...(q.lab?{lab:q.lab}:{})}}
+function tdPlan(now){const p=APLAN.find(p=>{const t=new Date(p.d+'T00:00:00').getTime();return now>=t&&now<t+7*864e5});return p&&!aplanDone().includes(p.w)?p:null}
+function tdPool(k,F){
+  if(!COURSES[k].bank)return shuf(makeBaseSet()).map(q=>({...q,crs:k}));
+  const cfg=cfgOf(k),all=getBank(k).filter(q=>!SRS.cards[SR.keyOf(k,q)]);let b=all.filter(q=>!cfg.offQ.includes(q.id)&&!cfg.offT.includes(q.t));if(!b.length)b=all;
+  const f=F&&F.t?b.filter(q=>F.t.includes(q.t)):b,r=shuf(f.length?f:b),old=q=>TD.seen.indexOf(k+':'+q.id);
+  return r.sort((x,y)=>old(x)-old(y)).map(q=>tdQ(k,q))}
+function tdSet(now,n){
+  const out=tdDue(now).slice(0,n).map(c=>({...SR.toQ(c),crs:c.c})),have=new Set(out.map(q=>q.crs+q.s+(q.s2||''))),p=tdPlan(now);
+  const pools=[...(p?[tdPool(p.c,(CFOCUS[p.c]||{})[p.f])]:[]),...(p&&p.c===course?[]:[tdPool(course)])];
+  while(out.length<n&&pools.some(x=>x.length))for(const x of pools){if(out.length>=n)break;let q;while((q=x.shift())){const k=q.crs+q.s+(q.s2||'');if(have.has(k))continue;have.add(k);out.push(q);break}}
+  return out}
+function tdNew(){tdLoad();TD.qs=tdSet(Date.now(),TDN);TD.st=TD.qs.map(()=>({pick:null,checked:false}));TD.i=0;tdSave()}
+function tdOpen(){tdLoad();if(!TD.qs.length||TD.i>=TD.qs.length)tdNew();if(location.hash!=='#today')location.hash='#today';else tdDraw(true)}
+function tdGrade(i){const q=TD.qs[i],st=TD.st[i];TD.n++;TD.seen=TD.seen.concat(q.crs+':'+(q.id||'')).slice(-80);if(SR.grade(SRS,q.crs,q,st.pick===q.a,Date.now()))srSave()}
+function tdBtn(){const b=document.getElementById('tdGo');if(!b)return;const left=TD.day===tdDay()&&TD.qs.length&&TD.i<TD.qs.length,due=tdDue(Date.now()).length;
+  b.innerHTML=left?`continue today <small>question ${TD.i+1} of ${TD.qs.length}</small>`:`start today <small>${TDN} questions${due?', '+due+' due':''}${TD.day===tdDay()&&TD.n?', '+TD.n+' done':''}</small>`}
+function tdDraw(focusIt){
+  const el=document.getElementById('today');if(!el)return;const N=TD.qs.length,i=TD.i;
+  if(!N||i>=N){
+    const ok=TD.st.filter((s,j)=>s.pick===TD.qs[j].a).length,due=tdDue(Date.now()).length,ms=TD.qs.filter((q,j)=>TD.st[j].pick!==q.a);
+    el.innerHTML=`<section class="done td-end"><h2 tabindex="-1"><span class="dymo">${N?ok+' of '+N+' right':'Nothing to study yet'}</span></h2>${ms.length?`<p>These come back until they stick:</p><ul>${ms.map(q=>`<li><span class="hl" style="--c:${topicColor(q.t)}">${esc(q.t)}</span> ${esc(COURSES[q.crs].name)}</li>`).join('')}</ul>`:N?'<p>Nothing missed.</p>':''}<p class="sub">${TD.n} answered today${due?`, ${due} more due`:''}.</p><div class="ty-row"><button type="button" class="check" data-td="more">5 more</button><button type="button" class="ty-alt" data-td="exit">done for today</button></div></section>`;
+    if(focusIt)el.querySelector('h2').focus({preventScroll:true});return}
+  const q=TD.qs[i],st=TD.st[i],lab=q.lab&&LABS[q.lab],ty=!st.checked&&!st.ch&&tyCan(q),ok=st.pick===q.a;
+  let h=`<div class="td-top"><span>${i+1} of ${N}</span><i class="td-bar" aria-hidden="true">${TD.st.map((s,j)=>`<b class="${s.checked?(s.pick===TD.qs[j].a?'ok':'no'):j===i?'now':''}"></b>`).join('')}</i><button type="button" class="ty-alt" data-td="exit">exit</button></div><article class="q${st.checked?ok?' right':' wrong':''}"><div class="meta"><b>${esc(q.crs)}</b>${q.sr?'<i class="sr-tag">missed before</i>':''}<span>${esc(q.t)}</span></div><p class="stem">${QH(q,q.s)}</p>`;
+  if(q.tbl)h+=`<div class="ctw"><table class="ct">${q.tbl.map((r,ri)=>'<tr>'+r.map(x=>ri?`<td>${QH(q,x)}</td>`:`<th>${QH(q,x)}</th>`).join('')+'</tr>').join('')}</table></div><p class="stem">${QH(q,q.s2)}</p>`;
+  if(lab)h+='<div class="lb"></div>';
+  else if(ty)h+=tyHtml(q,st,'tdIn');
+  else if(!(st.checked&&st.typed!=null&&!st.ch))h+=`<div class="opts${st.checked?' locked':''}">${q.o.map((o,j)=>{const c=st.checked?j===q.a?'ok':j===st.pick?'no':'':'';return`<label class="${c}"><input type="radio" name="td" value="${j}"${st.pick===j?' checked':''}${st.checked?' disabled':''}>${QH(q,o)}${c==='no'?PEN_CIRCLE:''}</label>`}).join('')}</div>`;
+  if(st.checked)h+=(ok?MARK_OK:MARK_NO)+`<div class="exp" role="status"><strong class="${ok?'ok':'no'}">${lab?ok?'Correct.':'Not working yet.':(ok?st.typed&&!st.ch?'Correct: ':'Correct. ':'Answer: ')+(ok&&!(st.typed&&!st.ch)?'':QH(q,q.o[q.a]))}</strong>${tySaid(q,st)}${lab&&!ok?esc(labGrade(q.lab,st.lab==null?labStart(q.lab):st.lab))+'<br>':''}${QH(q,q.e)}</div><button type="button" class="check" data-td="next">${i+1<N?'next':'finish'}</button>`;
+  else if(!ty)h+=`<button type="button" class="check" data-td="check"${lab||st.pick!=null?'':' disabled'}>check</button>`;
+  el.innerHTML=h+'</article>';
+  const done=p=>{if(st.checked)return;st.pick=p;st.checked=true;tdGrade(i);tdSave();tdDraw(true);tdBtn();srBar()};
+  if(lab)mountLab(el.querySelector('.lb'),q.lab,{work:st.lab,locked:st.checked,onWork:w=>{st.lab=w;tdSave()}});
+  if(ty)tyBind(el,q,st,{touch(){},keep:tdSave,done,draw:()=>tdDraw(true)});
+  el.querySelectorAll('input[name=td]').forEach(x=>x.addEventListener('change',()=>{st.pick=+x.value;tdSave();el.querySelector('[data-td=check]').disabled=false}));
+  const ck=el.querySelector('[data-td=check]');if(ck)ck.addEventListener('click',()=>done(lab?(labGrade(q.lab,st.lab==null?labStart(q.lab):st.lab)?1:0):st.pick));
+  if(focusIt){const t=el.querySelector('[data-td=next],.ty-in,.ty-cmp,.opts input');if(t)t.focus({preventScroll:!st.checked})}
+}
+document.getElementById('tdGo').addEventListener('click',tdOpen);
+document.getElementById('today').addEventListener('click',ev=>{const b=ev.target.closest('[data-td]');if(!b)return;const a=b.dataset.td;
+  if(a==='next'){TD.i++;tdSave();tdDraw(true);tdBtn();scrollTo(0,0)}else if(a==='more'){tdNew();tdDraw(true);tdBtn();scrollTo(0,0)}else if(a==='exit')location.hash='#quiz'});
+tdLoad();
 let Q,state,run={start:null,end:null},lastChecked=-1,justFinished=false,focus=(()=>{try{return localStorage.getItem('c955focus')||'mixed'}catch(e){return 'mixed'}})(),course=(()=>{try{return localStorage.getItem('studyCourse')||'C955'}catch(e){return 'C955'}})();
 if(!COURSES[course])course='C955';
 focus=loadFocus(course);
@@ -2890,7 +2992,7 @@ function drawReview(scroll){
     list.forEach(({q,i})=>{
       const ok=q.pick===q.a,o=Array.isArray(q.o)?q.o:[];let tb='';
       try{const t=q.tbl?JSON.parse(q.tbl):null;if(Array.isArray(t))tb=`<div class="ctw"><table class="ct">${t.map((r,ri)=>'<tr>'+(Array.isArray(r)?r:[]).map(x=>ri&&ri<t.length-0?`<td>${esc(x)}</td>`:`<th>${esc(x)}</th>`).join('')+'</tr>').join('')}</table></div><p class="stem">${esc(q.s2||'')}</p>`}catch(err){}
-      h+=`<article class="q rv-q ${ok?'right':'wrong'}"><div class="meta"><b>Q${i+1}</b><span>${esc(q.t)}</span></div><p class="stem">${q.bk?codeify(esc(q.s)):esc(q.s)}</p>${tb}${q.lab&&LABS[q.lab]?`<div class="lb" data-rv="${i}"></div>`:`<div class="opts locked">${o.map((x,j)=>{const c=j===q.a?'ok':j===q.pick?'no':'';return `<label class="${c}"><input type="radio" disabled ${j===q.pick?'checked':''}>${q.bk?codeify(esc(x)):esc(x)}${c==='no'?PEN_CIRCLE:''}</label>`}).join('')}</div>`}${ok?MARK_OK:MARK_NO}<div class="exp"><strong class="${ok?'ok':'no'}">${ok?'Correct.':q.lab&&LABS[q.lab]?'Not working yet.':(q.pick==null?'Skipped. Answer: ':'Wrong. Answer: ')+(q.bk?codeify(esc(o[q.a])):esc(o[q.a]))}</strong>${q.bk?codeify(esc(q.e||'')):safeExp(q.e)}</div></article>`;
+      h+=`<article class="q rv-q ${ok?'right':'wrong'}"><div class="meta"><b>Q${i+1}</b><span>${esc(q.t)}</span></div><p class="stem">${q.bk?codeify(esc(q.s)):esc(q.s)}</p>${tb}${q.lab&&LABS[q.lab]?`<div class="lb" data-rv="${i}"></div>`:`<div class="opts locked">${o.map((x,j)=>{const c=j===q.a?'ok':j===q.pick?'no':'';return `<label class="${c}"><input type="radio" disabled ${j===q.pick?'checked':''}>${q.bk?codeify(esc(x)):esc(x)}${c==='no'?PEN_CIRCLE:''}</label>`}).join('')}</div>`}${ok?MARK_OK:MARK_NO}<div class="exp"><strong class="${ok?'ok':'no'}">${ok?'Correct.':q.lab&&LABS[q.lab]?'Not working yet.':(q.pick==null?'Skipped. Answer: ':'Wrong. Answer: ')+(q.bk?codeify(esc(o[q.a])):esc(o[q.a]))}</strong>${tySaid(q,q)}${q.bk?codeify(esc(q.e||'')):safeExp(q.e)}</div></article>`;
     });
   }
   box.innerHTML=h;if(qs)box.querySelectorAll('[data-rv]').forEach(d=>{const q=qs[+d.dataset.rv];mountLab(d,q.lab,{work:q.work||labStart(q.lab),locked:true})});if(scroll)box.scrollIntoView({behavior:'smooth',block:'start'});
@@ -3045,18 +3147,19 @@ function render(){
   Q.forEach((q,i)=>{
     const st=state[i],c=document.createElement('article');
     c.className='q'+(st.checked?(st.pick===q.a?' right':' wrong'):'')+(i===lastChecked?' just':'');c.style.setProperty('--i',i);
-    let h=`<div class="meta"><b>Q${i+1}</b>${q.sr?`<i class="sr-tag" title="Spaced review: you missed this one before">review · box ${+q.sr}</i>`:''}<span>${esc(q.t)}</span></div><p class="stem">${QH(q,q.s)}</p>`;const lab=q.lab&&LABS[q.lab];
+    let h=`<div class="meta"><b>Q${i+1}</b>${q.sr?`<i class="sr-tag" title="Spaced review: you missed this one before">review · box ${+q.sr}</i>`:''}<span>${esc(q.t)}</span></div><p class="stem">${QH(q,q.s)}</p>`;const lab=q.lab&&LABS[q.lab],ty=!st.checked&&!st.ch&&cfgOf(course).typed&&!mixOf()&&tyCan(q);
     if(q.tbl)h+=`<div class="ctw"><table class="ct">${q.tbl.map((r,ri)=>'<tr>'+r.map(x=>ri&&ri<q.tbl.length?`<td>${QH(q,x)}</td>`:`<th>${QH(q,x)}</th>`).join('')+'</tr>').join('')}</table></div><p class="stem">${QH(q,q.s2)}</p>`;
-    if(lab)h+='<div class="lb"></div>';else h+=`<div class="opts${st.checked?' locked':''}">`+q.o.map((o,j)=>{
+    if(lab)h+='<div class="lb"></div>';else if(ty)h+=tyHtml(q,st,'ty'+i);else h+=`<div class="opts${st.checked?' locked':''}">`+q.o.map((o,j)=>{
       let cls='';if(st.checked){if(j===q.a)cls='ok';else if(j===st.pick)cls='no'}
       return `<label class="${cls}"><input type="radio" id="q${i}o${j}" name="q${i}" value="${j}" ${st.pick===j?'checked':''} ${st.checked?'disabled':''}>${QH(q,o)}${cls==='no'?PEN_CIRCLE:''}</label>`;
     }).join('')+'</div>';
-    if(st.checked)h+=(st.pick===q.a?MARK_OK:MARK_NO)+`<div class="exp"><strong class="${st.pick===q.a?'ok':'no'}">${st.pick===q.a?'Correct.':lab?'Not working yet.':'Wrong. Answer: '+QH(q,q.o[q.a])}</strong>${lab&&st.pick!==q.a?esc(labGrade(q.lab,st.lab==null?labStart(q.lab):st.lab))+'<br>':''}${QH(q,q.e)}</div>`;
-    else h+=`<button class="check" type="button" ${st.pick===null&&!lab?'disabled':''}>check</button>`;
+    if(st.checked)h+=(st.pick===q.a?MARK_OK:MARK_NO)+`<div class="exp"><strong class="${st.pick===q.a?'ok':'no'}">${st.pick===q.a?'Correct.':lab?'Not working yet.':'Wrong. Answer: '+QH(q,q.o[q.a])}</strong>${tySaid(q,st)}${lab&&st.pick!==q.a?esc(labGrade(q.lab,st.lab==null?labStart(q.lab):st.lab))+'<br>':''}${QH(q,q.e)}</div>`;
+    else if(!ty)h+=`<button class="check" type="button" ${st.pick===null&&!lab?'disabled':''}>check</button>`;
     c.innerHTML=h;
     if(lab)mountLab(c.querySelector('.lb'),q.lab,{work:st.lab,locked:st.checked,onWork:w=>{if(!run.start){run.start=Date.now();tick()}st.lab=w;save()}});
+    else if(ty)tyBind(c,q,st,{touch:()=>{if(!run.start){run.start=Date.now();tick()}},keep:save,done:p=>{st.pick=p;st.checked=true;lastChecked=i;srGrade(i);render();save()},draw:()=>{render();const f=quiz.children[i].querySelector('.ty-cmp,.opts input');if(f)f.focus()}});
     else c.querySelectorAll('input').forEach(inp=>inp.addEventListener('change',()=>{if(!run.start){run.start=Date.now();tick()}st.pick=+inp.value;c.querySelector('.check').disabled=false;save();if(cfgOf(course).instant){st.checked=true;lastChecked=i;srGrade(i);render();save()}}));
-    const b=c.querySelector('.check');if(b)b.addEventListener('click',()=>{if(lab){if(!run.start){run.start=Date.now();tick()}st.pick=labGrade(q.lab,st.lab==null?labStart(q.lab):st.lab)?1:0}st.checked=true;lastChecked=i;srGrade(i);render();save()});
+    const b=!ty&&c.querySelector('.check');if(b)b.addEventListener('click',()=>{if(lab){if(!run.start){run.start=Date.now();tick()}st.pick=labGrade(q.lab,st.lab==null?labStart(q.lab):st.lab)?1:0}st.checked=true;lastChecked=i;srGrade(i);render();save()});
     quiz.appendChild(c);
   });
   lastChecked=-1;
@@ -3074,11 +3177,11 @@ function render(){
     d.hidden=false;
   }else d.hidden=true;
 }
-function srBar(){const b=document.getElementById('srGo');if(!b)return;const s=SR.stats(SRS,course,Date.now());b.hidden=!s.due;b.textContent=`review ${s.due} due`}
+function srBar(){tdBtn();const b=document.getElementById('srGo');if(!b)return;const s=SR.stats(SRS,course,Date.now());b.hidden=!s.due;b.textContent=`review ${s.due} due`}
 function srNote(){const s=SR.stats(SRS,course,Date.now());if(!s.total)return'';const nx=s.next?new Date(s.next).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}):'';
   return `<p class="sr-note">Spaced review: ${s.total} missed question${s.total>1?'s':''} in rotation for ${esc(course)}, ${s.due} due now${s.due?' (they lead your next set)':''}${nx?`, next one ${esc(nx)}`:''}. Boxes 1–5: ${s.byBox.join(' · ')}.</p>`}
 function save(){try{localStorage.setItem('c955v2',JSON.stringify({Q,state,run,focus,course}))}catch(e){}clearTimeout(save.t);save.t=setTimeout(pushCurrent,1500)}
-const qLite=()=>Q.map((q,i)=>({t:q.t,s:q.s,s2:q.s2||'',tbl:q.tbl?JSON.stringify(q.tbl):'',o:q.o,a:q.a,pick:state[i].pick,checked:!!state[i].checked,e:q.e,bk:!!q.bk,id:q.id||'',lab:q.lab||'',work:q.lab&&state[i].lab!=null?state[i].lab:''}));
+const qLite=()=>Q.map((q,i)=>({t:q.t,s:q.s,s2:q.s2||'',tbl:q.tbl?JSON.stringify(q.tbl):'',o:q.o,a:q.a,pick:state[i].pick,checked:!!state[i].checked,e:q.e,bk:!!q.bk,id:q.id||'',lab:q.lab||'',work:q.lab&&state[i].lab!=null?state[i].lab:'',...(state[i].typed&&!state[i].ch?{typed:state[i].typed}:{})}));
 function pushCurrent(){if(!DB||!Q)return;DB.doc('current/set').set({updated:Date.now(),start:run.start||null,end:run.end||null,course,qs:qLite()}).catch(()=>{})}
 function fresh(){Q=makeSet();state=Q.map(()=>({pick:null,checked:false}));run={start:null,end:null};tick();save();enter();render();scrollTo(0,0)}
 try{const s=JSON.parse(localStorage.getItem('c955v2')||'null');if(s&&Array.isArray(s.Q)&&s.Q.length&&s.state.length===s.Q.length){Q=s.Q;state=s.state;if(s.run)run=s.run;if(s.course&&COURSES[s.course])course=s.course;if(s.focus&&focusMap(course)&&focusMap(course)[s.focus])focus=s.focus}}catch(e){}
@@ -3111,6 +3214,7 @@ document.getElementById('deckEd').addEventListener('click',ev=>{
 });
 document.getElementById('deckEd').addEventListener('change',ev=>{
   const t=ev.target,code=EDC;if(!code)return;const cfg=cfgOf(code);
+  if(t.id==='edTyped'){cfg.typed=t.checked;setCfg(code,cfg);edDraw();if(code===course)render();return}
   if(t.id==='edInstant'){cfg.instant=t.checked;setCfg(code,cfg);edDraw();return}
   if(t.dataset.topic!=null){const tp=t.dataset.topic,off=cfg.offT.filter(x=>x!==tp);if(!t.checked)off.push(tp);if(off.length>=edTopics(code).length){t.checked=true;return}cfg.offT=off;setCfg(code,cfg);edDraw();return}
   if(t.dataset.q!=null){const id=t.dataset.q,off=cfg.offQ.filter(x=>x!==id);if(!t.checked)off.push(id);cfg.offQ=off;setCfg(code,cfg);edDraw()}
@@ -3287,10 +3391,10 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawHist);
       const b=e.target.closest('button.dmk');if(!b)return;const k=b.dataset.code;if(!codes[k])return;
       OV[k]=NEXT[finalSt(k)];saveOv();render();const nb=$('degree').querySelector(`button.dmk[data-code="${k}"]`);if(nb)nb.focus();
     });
-    function applyView(){const v=location.hash==='#degree'?'degree':location.hash==='#results'?'results':location.hash==='#sessions'?'sessions':location.hash==='#general'?'general':'quiz',B=document.body,prev=B.dataset.view||'';B.dataset.view=v;
-      B.classList.toggle('view-degree',v==='degree');B.classList.toggle('view-results',v==='results');B.classList.toggle('view-sessions',v==='sessions');B.classList.toggle('view-general',v==='general');
+    function applyView(){const v=location.hash==='#degree'?'degree':location.hash==='#results'?'results':location.hash==='#sessions'?'sessions':location.hash==='#general'?'general':location.hash==='#today'?'today':'quiz',B=document.body,prev=B.dataset.view||'';B.dataset.view=v;
+      B.classList.toggle('view-degree',v==='degree');B.classList.toggle('view-results',v==='results');B.classList.toggle('view-sessions',v==='sessions');B.classList.toggle('view-general',v==='general');B.classList.toggle('view-today',v==='today');
       [['snDeg','degree'],['snRes','results'],['snTestTab','results'],['snSes','sessions'],['snSesTab','sessions'],['snGen','general'],['snGenTab','general']].forEach(([id,k])=>{const x=$(id);if(x){if(k===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')}});
-      if(prev&&prev!==v)scrollTo(0,0);if(v==='results'){drawHist();if(window.clearResultsPing)clearResultsPing()}if(v==='sessions')drawSessions();if(v==='general')drawSessions(true)}
+      if(prev&&prev!==v)scrollTo(0,0);if(v==='results'){drawHist();if(window.clearResultsPing)clearResultsPing()}if(v==='sessions')drawSessions();if(v==='general')drawSessions(true);if(v==='today'){tdLoad();if(!TD.qs.length)tdNew();tdDraw(true)}tdBtn()}
     addEventListener('hashchange',applyView);
     render();applyView();
     (async()=>{try{const db=(typeof claude!=='undefined'&&claude.use)?await claude.use('db'):null;if(!db)return;dbRef=db.doc('degree/overrides');
@@ -3300,7 +3404,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawHist);
   window.clearResultsPing=()=>{try{localStorage.removeItem('resultsPing')}catch(e){}$('snTestTab').classList.remove('ping');$('snRes').classList.remove('ping')};
   try{if(localStorage.getItem('resultsPing')==='1'){if(location.hash==='#results')clearResultsPing();else{$('snTestTab').classList.add('ping');$('snRes').classList.add('ping')}}}catch(e){}
 })();
-document.getElementById('reset').addEventListener('click',()=>{state.forEach(s=>{s.pick=null;s.checked=false});run={start:null,end:null};tick();save();render();scrollTo(0,0)});
+document.getElementById('reset').addEventListener('click',()=>{state.forEach(s=>{s.pick=null;s.checked=false;delete s.typed;delete s.ask;delete s.ch});run={start:null,end:null};tick();save();render();scrollTo(0,0)});
 </script>
 <script>
 /* ---- Coding drills (D335): exact-output labs that run Python in the browser with Pyodide in a Web Worker ---- */
