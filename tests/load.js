@@ -1,4 +1,4 @@
-// Loads the app's main inline script into a Node VM with a DOM stub,
+// Loads the app's inline scripts into a Node VM with a DOM stub,
 // so the question banks and generators can be tested without a browser.
 const fs = require('fs');
 const path = require('path');
@@ -17,7 +17,7 @@ function stub() {
 
 function loadApp() {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
   const store = {};
   const ctx = {
     console, Math, JSON, Date, Set, Map, Array, Object, String, Number, RegExp, Error, Symbol, Promise,
@@ -33,7 +33,7 @@ function loadApp() {
   ctx.window = ctx;
   ctx.document = stub();
   vm.createContext(ctx);
-  vm.runInContext(script, ctx);
+  for (const script of scripts) vm.runInContext(script, ctx);
   return {
     get: expr => vm.runInContext(expr, ctx),
     run: code => vm.runInContext(code, ctx),

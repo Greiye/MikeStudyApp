@@ -56,3 +56,27 @@ test('practice missed escapes HTML from an imported backup', () => {
   app.run(`HROWS={'7':${JSON.stringify(t)}}; practiceMissed('7')`);
   assert.equal(app.get('QH(Q[0],Q[0].s)'), '&lt;img src=x onerror=alert(1)&gt; <code>P(A)</code>');
 });
+
+test('a missed lab comes back in spaced review as a lab', () => {
+  const app = loadApp();
+  app.run(`course='LAB';Q=bankSet('LAB').slice(0,1);state=[{pick:1,checked:true}];srGrade(0);var back=SR.reviewSet(SR.load(JSON.stringify(SR.dump(SRS))),'LAB',Date.now(),5)`);
+  assert.equal(app.get('back.length===1&&back[0].lab===Q[0].lab&&back[0].id===Q[0].id&&back[0].a===0'), true);
+});
+
+test('practising a miss updates the same review card, and stays escaped', () => {
+  const app = loadApp();
+  app.run(`course='D326';Q=bankSet('D326').slice(0,1);state=[{pick:9,checked:true}];srGrade(0);HROWS={'1':{id:'1',course:'D326',qs:qLite()}};practiceMissed('1');state=[{pick:9,checked:true}];srGrade(0)`);
+  assert.equal(app.get('Object.keys(SRS.cards).length'), 1);
+  app.run(`course='C955';Q=[{t:'T',s:'<img src=x>',o:['a','b'],a:0,e:'',safe:true}];state=[{pick:1,checked:true}];srGrade(0);var b=SR.reviewSet(SRS,'C955',Date.now(),5)[0]`);
+  assert.equal(app.get('QH(b,b.s)'), '&lt;img src=x&gt;');
+});
+
+test('backup import merges review cards, drills and plan weeks', async () => {
+  const app = loadApp();
+  app.run(`location.reload=()=>{};localStorage.setItem('aplan_done','[1]');localStorage.setItem('drills_v1','{"ok":{"a":true}}')`);
+  const card = { k: 'D280:b1', c: 'D280', box: 2, due: 5, last: 9, q: { t: 'T', s: 'S', c: 'x', w: ['y'], e: '', bk: true } };
+  await app.run(`backupImport({text:async()=>${JSON.stringify(JSON.stringify({ app: 'mikestudyapp', results: [], review: { cards: [card] }, drills: { ok: { b: true } }, aplan: [2, 'x'] }))}})`);
+  assert.equal(app.get(`SRS.cards['D280:b1'].box`), 2);
+  assert.equal(app.get(`localStorage.getItem('aplan_done')`), '[1,2]');
+  assert.equal(app.get(`localStorage.getItem('drills_v1')`), '{"ok":{"b":true,"a":true},"code":{},"cur":{}}');
+});
