@@ -26,3 +26,5 @@ jobs:
         run: node tests/check_aplus.mjs
       - name: Weighted baseline and practice exams
         run: node tests/check_exams.mjs
+      - name: Banks, labs, backup and practice
+        run: npm test

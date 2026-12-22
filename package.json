@@ -1,0 +1,8 @@
+{
+  "name": "mikestudyapp",
+  "private": true,
+  "description": "Study app for WGU courses and general practice, one HTML file",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
