@@ -16,7 +16,7 @@ const src = [
   grab(/function bankSet\(code\)\{.*\}/, 'bankSet'),
   grab(/const STOCK_RE=.*;/, 'STOCK_RE'), grab(/const CFOCUS=[\s\S]*?\}\}\};/, 'CFOCUS'), 'Object.assign(CFOCUS,APFOCUS);',
   grab(/function mixOf\(\)\{.*\}/, 'mixOf'), grab(/function mixScores\(F,Q,state\)\{.*\}/, 'mixScores'),
-  'var course, focus; globalThis.T={CFOCUS,COURSES,bankSet,mixOf,mixScores,set:(c,f)=>{course=c;focus=c&&f}};',
+  'var course, focus; globalThis.T={PLAN:APLAN,CFOCUS,COURSES,bankSet,mixOf,mixScores,set:(c,f)=>{course=c;focus=c&&f}};',
 ].join('\n');
 const ctx = vm.createContext({ Math, JSON, String, Array, Object });
 vm.runInContext(src.replace(/^const (\w+)=/gm, 'var $1='), ctx);
@@ -57,5 +57,6 @@ set('D335', 'mixed'); if (mixOf()) err('mixed focus treated as a weighted set');
 set('C955', 'mixed'); if (mixOf()) err('C955 treated as a weighted set');
 if (!html.includes('+mixHtml()+')) err('results screen does not show domain scores');
 if (!html.includes('if(mixOf())return base;')) err('spaced review is mixed into weighted sets');
+for (const w of ctx.T.PLAN.filter(p => /practice exam/i.test(p.t))) if (!(CFOCUS[w.c][w.f] || {}).mix) err(`plan week ${w.w} promises practice exams but opens ${w.c}.${w.f}`);
 if (bad) { console.error(`${bad} problem(s)`); process.exit(1); }
 console.log(out.join('; '));
